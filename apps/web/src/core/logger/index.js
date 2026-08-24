@@ -38,12 +38,21 @@ function parseCallerFrame() {
   return { file: '', func: '', line: '', col: '' };
 }
 
+// SEC-009: Redact sensitive values in log output
+const SENSITIVE_KEYS = ['password', 'token', 'secret', 'key', 'auth', 'credential', 'apiKey'];
+
+function redactValue(key, val) {
+  const lowerKey = key.toLowerCase();
+  if (SENSITIVE_KEYS.some(k => lowerKey.includes(k))) return '[REDACTED]';
+  return typeof val === 'object' ? JSON.stringify(val) : val;
+}
+
 function formatData(data) {
   if (!data || Object.keys(data).length === 0) return '';
   const parts = [];
   for (const [k, v] of Object.entries(data)) {
     if (v === undefined) continue;
-    parts.push(`${k}=${typeof v === 'object' ? JSON.stringify(v) : v}`);
+    parts.push(`${k}=${redactValue(k, v)}`);
   }
   return parts.length ? '  ' + parts.join(' ') : '';
 }

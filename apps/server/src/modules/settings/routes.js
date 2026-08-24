@@ -16,6 +16,7 @@ export function registerSettingsRoutes(app) {
       const rows = domain ? await getSettingsByDomain(domain) : await getAllSettings();
       return ok(c, rows);
     } catch (err) {
+      if (err.code && err.status) return fail(c, err.code, err.message, err.status);
       log.error('failed to list settings', err, { traceId: c.get('traceId') });
       return fail(c, 'INTERNAL_ERROR', 'Failed to list settings', 500);
     }

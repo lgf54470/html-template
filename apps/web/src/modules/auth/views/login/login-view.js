@@ -1,10 +1,12 @@
 /**
  * Auth — login page. Plain HTML elements, direct event handlers, zero Web Components.
+ * SEC-017: Translation strings escaped before innerHTML interpolation.
  */
 
 import { BaseComponent } from '../../../../core/component/index.js';
 import { loginApi } from '../../api.js';
 import { toast } from '../../../../shared/components/composed/toast.js';
+import { escapeHtml } from '../../../../shared/utils/index.js';
 import { createLogger } from '../../../../core/logger/index.js';
 
 const log = createLogger({ app: 'web', module: 'auth' });
@@ -27,6 +29,8 @@ export class LoginView extends BaseComponent {
 
   render() {
     const t = this.ctx?.t || ((k) => k);
+    // SEC-017: escape all translated strings before injecting into innerHTML
+    const h = (k, fallback) => escapeHtml(t(k) || fallback || k);
     let pwdInput;
 
     this.innerHTML = `
@@ -46,12 +50,12 @@ export class LoginView extends BaseComponent {
       </style>
       <div class="lv-wrap">
         <div class="lv-card">
-          <h1 class="lv-title">${t('auth.login')}</h1>
-          <input id="lv-password" class="lv-inp" type="password" placeholder="${t('auth.password')}" autocomplete="current-password">
+          <h1 class="lv-title">${h('auth.login')}</h1>
+          <input id="lv-password" class="lv-inp" type="password" placeholder="${h('auth.password')}" autocomplete="current-password">
           <div class="lv-durlbl">Session duration</div>
           <div class="lv-durgrid" id="lv-grid"></div>
-          <button id="lv-login-btn" class="lv-submit" type="button">${t('auth.loginBtn')}</button>
-          <button id="lv-keep-btn" class="lv-keep" type="button">${t('auth.keepUntilClose')}</button>
+          <button id="lv-login-btn" class="lv-submit" type="button">${h('auth.loginBtn')}</button>
+          <button id="lv-keep-btn" class="lv-keep" type="button">${h('auth.keepUntilClose')}</button>
         </div>
       </div>
     `;
@@ -62,7 +66,7 @@ export class LoginView extends BaseComponent {
     const loginBtn = this.querySelector('#lv-login-btn');
     const keepBtn = this.querySelector('#lv-keep-btn');
 
-    // Duration grid
+    // Duration grid — uses DOM textContent (no XSS risk)
     for (const d of DURATIONS) {
       const b = document.createElement('button');
       b.textContent = t(d.k);
@@ -94,8 +98,6 @@ export class LoginView extends BaseComponent {
 
     loginBtn.onclick = () => doLogin();
     keepBtn.onclick = () => doLogin('until-browser-close');
-
-    // Enter key
     pwdInput.onkeydown = (e) => { if (e.key === 'Enter') doLogin(); };
   }
 }

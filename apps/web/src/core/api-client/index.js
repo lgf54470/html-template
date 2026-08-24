@@ -19,7 +19,13 @@ const API_BASE = window.__API_BASE__ || '/api';
  * Get the current session token from storage.
  */
 function getToken() {
-  return sessionStorage.getItem('session:token') || localStorage.getItem('session:token');
+  const raw = sessionStorage.getItem('session:token') || localStorage.getItem('session:token');
+  // Basic structural validation to reject obviously malformed tokens
+  // (a JWT must have 3 dot-separated base64url segments)
+  if (raw && !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(raw)) {
+    return null;
+  }
+  return raw;
 }
 
 /**

@@ -22,6 +22,13 @@ async function verifyPassword(plaintext, hash) {
   if (parts.length !== 5 || parts[0] !== 'pbkdf2') return false;
 
   const [, algorithm, iterations, saltB64, hashB64] = parts;
+
+  // SEC-011: Reject hashes with dangerously low iteration counts
+  if (Number(iterations) < 600_000) {
+    log.error('password hash uses insufficient iterations', { iterations });
+    return false;
+  }
+
   const salt = Uint8Array.from(atob(saltB64), c => c.charCodeAt(0));
   const expectedHash = Uint8Array.from(atob(hashB64), c => c.charCodeAt(0));
 

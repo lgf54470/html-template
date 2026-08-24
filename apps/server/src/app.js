@@ -23,7 +23,13 @@ async function getHmacKey() {
   if (_hmacKey) return _hmacKey;
   const secret = process.env.AUTH_TOKEN_SECRET;
   if (!secret) {
-    log.warn('AUTH_TOKEN_SECRET not set — using ephemeral key (sessions will not survive restarts)');
+    if (process.env.NODE_ENV === 'production') {
+      log.fatal('AUTH_TOKEN_SECRET not set in production — refusing to start');
+      process.exit(1);
+    }
+    const msg = 'AUTH_TOKEN_SECRET not set — using ephemeral key (sessions will not survive restarts)';
+    log.warn(msg);
+    console.warn(`\x1b[33m[WARN] ${msg}\x1b[0m`);
     const raw = crypto.getRandomValues(new Uint8Array(32));
     _hmacKey = await crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
     return _hmacKey;
@@ -109,6 +115,9 @@ export async function createApp(env = {}) {
         "img-src 'self' data:; connect-src 'self'; font-src 'self'; " +
         "form-action 'self'; base-uri 'self'; object-src 'none'"
       );
+      c.res.headers.set('X-Content-Type-Options', 'nosniff');
+      c.res.headers.set('X-Frame-Options', 'DENY');
+      c.res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
   });
 

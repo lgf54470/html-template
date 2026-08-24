@@ -14,6 +14,9 @@ const ALL_SETTINGS_KEY = '__all__';
 // SEC-007: Protected key prefixes — cannot be modified via settings API
 const PROTECTED_PREFIXES = ['settings:auth:', 'settings:crypto:', 'settings:internal:'];
 
+// SEC-012: Allowed domain prefixes for filtering — sensitive domains excluded
+const ALLOWED_DOMAINS = ['settings:display', 'accounts'];
+
 /**
  * Get all settings (with write-through cache).
  */
@@ -63,6 +66,10 @@ export async function deleteSetting(key) {
  * Get settings by domain prefix (e.g., 'settings:display').
  */
 export async function getSettingsByDomain(domain) {
+  // SEC-012: Only allow querying by whitelisted domains
+  if (!ALLOWED_DOMAINS.includes(domain)) {
+    throw { code: 'SETTINGS_INVALID_DOMAIN', message: `Domain "${domain}" is not queryable`, status: 403 };
+  }
   const all = await getAllSettings();
   return all.filter(r => r.key.startsWith(`${domain}:`));
 }

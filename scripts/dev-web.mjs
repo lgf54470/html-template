@@ -52,9 +52,10 @@ const server = http.createServer((req, res) => {
     result = tryServe(filePath + '.js');
   }
 
-  // 2. Try project root (for packages/contracts/ and other shared files)
-  if (!result) {
-    result = tryServe(resolve(ROOT, '.' + pathname));
+  // 2. Try project root for packages/ only (prevent path traversal to .env etc.)
+  if (!result && pathname.startsWith('/packages/')) {
+    const safe = pathname.replace(/\.\.(\/|$)/g, '');
+    result = tryServe(resolve(ROOT, '.' + safe));
   }
 
   // 3. SPA fallback: serve apps/web/index.html for client-side routing

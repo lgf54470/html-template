@@ -71,12 +71,30 @@ export async function createApp(env = {}) {
     return authMw(c, next);
   });
 
-  // 5. CORS helper
+  // 5. CORS helper — dev mode: allow all; production: restrict to configured origin
   app.use('/api/*', async (c, next) => {
-    c.res.headers.set('Access-Control-Allow-Origin', '*');
+    const origin = c.req.header('Origin') || '';
+    const allowedOrigin = process.env.NODE_ENV === 'production'
+      ? (process.env.CORS_ORIGIN || origin)
+      : '*';
+    c.res.headers.set('Access-Control-Allow-Origin', allowedOrigin);
     c.res.headers.set('Access-Control-Allow-Headers', 'Content-Type, X-Auth-Password, X-Trace-Id, X-Locale');
     c.res.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    c.res.headers.set('Vary', 'Origin');
     if (c.req.method === 'OPTIONS') return new Response(null, { status: 204, headers: c.res.headers });
+    await next();
+  });
+
+  // 5c. Request body size limit — prevent DoS via large payloads (SEC-005)
+  const MAX_BODY_SIZE = parseInt(process.env.MAX_BODY_SIZE || '1048576', 10); // default 1MB
+  app.use('/api/*', async (c, next) => {
+    const contentLength = parseInt(c.req.header('Content-Length') || '0', 10);
+    if (contentLength > MAX_BODY_SIZE) {
+      return c.json({
+        ok: false,
+        error: { code: 'PAYLOAD_TOO_LARGE', message: `Request body exceeds ${MAX_BODY_SIZE} bytes` },
+      }, 413);
+    }
     await next();
   });
 

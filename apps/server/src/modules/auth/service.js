@@ -95,6 +95,10 @@ export async function login({ password, duration, ip }, hmacKey) {
   // Treat placeholder values as "not set" (e.g. the default from .env.example)
   const isPlaceholder = !storedHash || storedHash.includes('<salt-base64>') || storedHash === 'pbkdf2$sha256$600000$<salt-base64>$<hash-base64>';
   if (isPlaceholder) {
+    if (process.env.NODE_ENV === 'production') {
+      log.fatal('AUTH_PASSWORD_HASH not set in production — refusing to start');
+      throw { code: ERROR_CODES.INTERNAL_ERROR, message: 'Authentication is not configured', status: 500 };
+    }
     log.warn('AUTH_PASSWORD_HASH not set — accepting any password for development');
   } else {
     try {

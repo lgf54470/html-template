@@ -32,7 +32,11 @@ export function registerAuthRoutes(app, hmacKey) {
         return fail(c, 'VALIDATION_ERROR', `Invalid duration. Must be one of: ${validDurations.join(', ')}`, 400);
       }
 
-      const ip = c.req.header('CF-Connecting-IP') || c.req.header('X-Forwarded-For') || '127.0.0.1';
+      // Only trust platform-injected headers, never client-supplied X-Forwarded-For.
+      // Cloudflare injects CF-Connecting-IP; other platforms use the socket address.
+      const ip = c.req.header('CF-Connecting-IP') ||
+        (c.env?.__platform === 'node' ? c.req.raw?.socket?.remoteAddress : null) ||
+        '127.0.0.1';
       const result = await login({ password, duration, ip }, hmacKey);
       return ok(c, result);
     } catch (err) {

@@ -1,0 +1,8 @@
+name = "vanilla-js-template"
+main = "apps/server/src/entry.cloudflare.js"
+compatibility_date = "2026-08-24"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vanilla-js-template"
+database_id = "replace-with-your-d1-database-id"

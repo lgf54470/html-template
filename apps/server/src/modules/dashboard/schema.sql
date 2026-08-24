@@ -1,0 +1,1 @@
+-- Dashboard summary is currently derived from runtime metadata and needs no table.

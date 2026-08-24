@@ -1,0 +1,9 @@
+.git
+.gitignore
+.env
+.env.*
+.data
+dist
+node_modules
+.e2e-profile
+*.db

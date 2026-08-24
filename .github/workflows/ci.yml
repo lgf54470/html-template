@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: node scripts/check-module-boundaries.mjs
+      - run: node scripts/check-style-literals.mjs
+      - run: node scripts/check-file-lines.mjs
+      - run: node scripts/check-i18n-keys.mjs
+      - run: node --test apps/web/tests/unit/*.test.js apps/server/tests/unit/*.test.js
+      - run: node --test apps/server/tests/integration/*.test.js

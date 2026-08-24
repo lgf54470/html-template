@@ -1,0 +1,1 @@
+-- Authentication uses deployment secrets and signed sessions; no persistent auth table is required.

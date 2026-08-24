@@ -1,0 +1,78 @@
+.button,
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.25rem;
+  padding: var(--space-2) var(--space-4);
+  border: 0.0625rem solid transparent;
+  border-radius: var(--radius-sm);
+  background: hsl(var(--color-primary));
+  color: hsl(var(--color-primary-foreground));
+  font-weight: 600;
+}
+.button--secondary,
+.ui-button--secondary { background: hsl(var(--color-muted)); color: hsl(var(--color-foreground)); }
+.button:disabled { cursor: not-allowed; opacity: 0.6; }
+.ui-input,
+.login-card input,
+.login-card select,
+.settings-view select {
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 0.0625rem solid hsl(var(--color-border));
+  border-radius: var(--radius-sm);
+  background: hsl(var(--color-background));
+  color: hsl(var(--color-foreground));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  block-size: 100%;
+  padding: 0 var(--space-4);
+  border-block-end: 0.0625rem solid hsl(var(--color-border));
+  background: hsl(var(--color-background) / 0.94);
+  backdrop-filter: blur(0.5rem);
+}
+.header h1 { margin: 0; font-size: var(--font-size-lg); }
+.header__menu { border: 0; background: transparent; color: inherit; font-size: var(--font-size-lg); }
+.header__status { margin-inline-start: auto; color: hsl(var(--color-muted-foreground)); font-size: var(--font-size-sm); }
+.app-shell__sidebar { border-inline-end: 0.0625rem solid hsl(var(--color-border)); background: hsl(var(--color-card)); }
+.app-shell__sidebar nav { padding: var(--space-4) var(--space-2); }
+.app-shell__sidebar ul { display: grid; gap: var(--space-1); padding: 0; margin: 0; list-style: none; }
+.app-shell__sidebar a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); text-decoration: none; }
+.app-shell__sidebar a:hover { background: hsl(var(--color-muted)); }
+.app-shell__main { padding: var(--space-4); }
+.module-view { max-inline-size: var(--bp-xl); margin-inline: auto; }
+.module-view h2 { margin: 0; font-size: var(--font-size-xl); }
+.dashboard-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dashboard-cards ui-card { display: grid; gap: var(--space-2); }
+.notes__list { display: grid; gap: var(--space-3); }
+.notes__list ui-card { display: grid; gap: var(--space-2); }
+
+.login-page { display: grid; place-items: center; min-block-size: 100dvh; padding: var(--space-4); background: hsl(var(--color-muted)); }
+.login-page > h1 { position: absolute; inset-block-start: var(--space-6); font-size: var(--font-size-lg); }
+.login-card { inline-size: min(100%, 28rem); padding: var(--space-6); border: 0.0625rem solid hsl(var(--color-border)); border-radius: var(--radius-lg); background: hsl(var(--color-card)); box-shadow: var(--shadow-sm); }
+.login-card h2 { margin: 0; font-size: var(--font-size-lg); }
+.login__keep { inline-size: 100%; }
+.login__error { min-block-size: var(--space-4); margin: 0; color: hsl(var(--color-destructive)); font-size: var(--font-size-sm); }
+segmented-control { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius); background: hsl(var(--color-muted)); }
+.segmented__item { min-block-size: 2.25rem; padding: var(--space-1); border: 0; border-radius: var(--radius-sm); background: transparent; color: hsl(var(--color-muted-foreground)); }
+.segmented__item.is-selected { background: hsl(var(--color-card)); color: hsl(var(--color-foreground)); box-shadow: var(--shadow-sm); }
+ui-toast { position: fixed; inset-block-end: var(--space-4); inset-inline-end: var(--space-4); z-index: 10; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: hsl(var(--color-foreground)); color: hsl(var(--color-background)); }
+.dialog-host { position: relative; z-index: 9; }
+.dialog { max-inline-size: 28rem; padding: var(--space-6); border: 0.0625rem solid hsl(var(--color-border)); border-radius: var(--radius-lg); background: hsl(var(--color-card)); color: hsl(var(--color-foreground)); }
+.dialog::backdrop { background: hsl(var(--color-foreground) / 0.45); }
+.dialog__actions { justify-content: flex-end; }
+.app-shell__backdrop { display: none; }
+.empty-state { padding: var(--space-4); border: 0.0625rem dashed hsl(var(--color-border)); border-radius: var(--radius); text-align: center; }
+.empty-state p { margin: var(--space-2) 0 0; color: hsl(var(--color-muted-foreground)); }
+@media (max-width: 48rem) {
+  .app-shell__backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 3; background: hsl(var(--color-foreground) / 0.35); }
+  .dashboard-cards { grid-template-columns: 1fr; }
+  segmented-control { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .login-card { padding: var(--space-4); }
+}

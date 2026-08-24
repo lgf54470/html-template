@@ -1,0 +1,1 @@
+-- Chat persistence will be added with a dedicated migration when a provider is enabled.

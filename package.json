@@ -1,0 +1,17 @@
+{
+  "name": "vanilla-js-template",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency (except Hono) modular vanilla JS full-stack template",
+  "scripts": {
+    "dev:web": "node scripts/dev-web.mjs",
+    "dev:server": "node --watch apps/server/src/entry.node.js"
+  },
+  "dependencies": {
+    "hono": "^4"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

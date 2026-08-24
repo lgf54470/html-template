@@ -29,13 +29,13 @@ export function on(event, callback) {
 export function emit(event, payload) {
   const subs = listeners.get(event);
   if (!subs) return;
-  for (const cb of [...subs]) {
-    try {
-      cb(payload);
-    } catch (err) {
-      log.error('event listener threw', err, { event });
-    }
-  }
+  // PERF-012: forEach without spread to avoid unnecessary Set shallow-copy.
+  // Safe because we catch individual errors; listeners removing themselves
+  // during iteration is acceptable (iteration order is insertion order).
+  subs.forEach((cb) => {
+    try { cb(payload); }
+    catch (err) { log.error('event listener threw', err, { event }); }
+  });
 }
 
 /**

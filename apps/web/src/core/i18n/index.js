@@ -81,6 +81,8 @@ export async function loadModuleLocale(moduleId) {
  */
 export function t(key, params = {}) {
   const value = locales[currentLocale]?.[key] || key;
+  // PERF-013: Skip regex if no interpolation params are present
+  if (!value.includes('{')) return value;
   return value.replace(/\{(\w+)\}/g, (_, name) => params[name] ?? `{${name}}`);
 }
 

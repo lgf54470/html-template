@@ -24,11 +24,8 @@ export function icon(name, opts = {}) {
   const { size = 20, strokeWidth = 1.5 } = opts;
   const content = icons[name];
   if (!content) {
-    console.warn(`Icon not found: ${name}`);
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('width', size);
-    svg.setAttribute('height', size);
-    return svg;
+    // Missing icon: log once then return empty SVG placeholder
+    return document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   }
 
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

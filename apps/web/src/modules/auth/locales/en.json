@@ -1,0 +1,16 @@
+{
+  "auth.login": "Login",
+  "auth.password": "Password",
+  "auth.loginBtn": "Login",
+  "auth.duration.4h": "4 hours",
+  "auth.duration.8h": "8 hours",
+  "auth.duration.12h": "12 hours",
+  "auth.duration.24h": "24 hours",
+  "auth.duration.7d": "7 days",
+  "auth.duration.14d": "14 days",
+  "auth.duration.30d": "30 days",
+  "auth.duration.90d": "90 days",
+  "auth.keepUntilClose": "Keep logged in until browser closes",
+  "auth.error.invalid": "Invalid password",
+  "auth.error.rateLimited": "Too many attempts, please wait"
+}

@@ -1,0 +1,16 @@
+{
+  "auth.login": "登录",
+  "auth.password": "密码",
+  "auth.loginBtn": "登录",
+  "auth.duration.4h": "4 小时",
+  "auth.duration.8h": "8 小时",
+  "auth.duration.12h": "12 小时",
+  "auth.duration.24h": "24 小时",
+  "auth.duration.7d": "7 天",
+  "auth.duration.14d": "14 天",
+  "auth.duration.30d": "30 天",
+  "auth.duration.90d": "90 天",
+  "auth.keepUntilClose": "直到下次浏览器打开前保持登录",
+  "auth.error.invalid": "密码错误",
+  "auth.error.rateLimited": "尝试次数过多，请稍后再试"
+}

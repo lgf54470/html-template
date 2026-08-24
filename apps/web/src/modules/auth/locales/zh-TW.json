@@ -1,0 +1,16 @@
+{
+  "auth.login": "登入",
+  "auth.password": "密碼",
+  "auth.loginBtn": "登入",
+  "auth.duration.4h": "4 小時",
+  "auth.duration.8h": "8 小時",
+  "auth.duration.12h": "12 小時",
+  "auth.duration.24h": "24 小時",
+  "auth.duration.7d": "7 天",
+  "auth.duration.14d": "14 天",
+  "auth.duration.30d": "30 天",
+  "auth.duration.90d": "90 天",
+  "auth.keepUntilClose": "直到下次瀏覽器開啟前保持登入",
+  "auth.error.invalid": "密碼錯誤",
+  "auth.error.rateLimited": "嘗試次數過多，請稍後再試"
+}

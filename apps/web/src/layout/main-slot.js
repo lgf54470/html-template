@@ -3,6 +3,9 @@
  */
 
 import { BaseComponent } from '../core/component/index.js';
+import { createLogger } from '../core/logger/index.js';
+
+const log = createLogger({ app: 'web', module: 'main-slot' });
 
 export class MainSlot extends BaseComponent {
   static componentName = 'main-slot';
@@ -30,7 +33,15 @@ export class MainSlot extends BaseComponent {
       this.#currentUnmount = null;
     }
 
-    this.innerHTML = '<div style="text-align:center;padding:var(--space-16);color:hsl(var(--color-muted-foreground))">Loading...</div>';
+    this.textContent = '';
+    const loader = document.createElement('div');
+    Object.assign(loader.style, {
+      textAlign: 'center',
+      padding: 'var(--space-16)',
+      color: 'hsl(var(--color-muted-foreground))'
+    });
+    loader.textContent = 'Loading...';
+    this.appendChild(loader);
 
     try {
       const mod = await moduleConfig.mount();
@@ -38,8 +49,16 @@ export class MainSlot extends BaseComponent {
       await mod.mount(this, ctx);
       this.#currentUnmount = mod.unmount;
     } catch (err) {
-      this.innerHTML = `<div style="text-align:center;padding:var(--space-16);color:hsl(var(--color-destructive))">Failed to load module</div>`;
-      console.error('Failed to mount module:', err);
+      this.textContent = '';
+      const errorEl = document.createElement('div');
+      Object.assign(errorEl.style, {
+        textAlign: 'center',
+        padding: 'var(--space-16)',
+        color: 'hsl(var(--color-destructive))'
+      });
+      errorEl.textContent = 'Failed to load module';
+      this.appendChild(errorEl);
+      log.error('module mount failed', err);
     }
   }
 }

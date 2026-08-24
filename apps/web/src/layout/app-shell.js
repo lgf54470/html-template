@@ -10,6 +10,7 @@ import { BaseComponent } from '../core/component/index.js';
 import { registerModuleRoutes, handleRouteChange, initRouter } from '../core/router/index.js';
 import { on } from '../core/event-bus/index.js';
 import { store } from '../core/state/index.js';
+import { clearSession } from '../core/api-client/index.js';
 import { createLogger } from '../core/logger/index.js';
 
 // Side-effect imports to register custom elements used in #renderShell
@@ -69,8 +70,7 @@ export class AppShell extends BaseComponent {
 
     // Handle auth session expiry
     on('auth:session-expired', () => {
-      sessionStorage.removeItem('session:token');
-      localStorage.removeItem('session:token');
+      clearSession();
       window.location.href = '/login';
     });
 

@@ -23,6 +23,15 @@ function getToken() {
 }
 
 /**
+ * Clear the session token from all storage locations.
+ * Per AGENTS.md § 9: 会话令牌只能通过 core/api-client 读写。
+ */
+export function clearSession() {
+  sessionStorage.removeItem('session:token');
+  localStorage.removeItem('session:token');
+}
+
+/**
  * Make an API request.
  * @param {string} path e.g. '/notes'
  * @param {object} [options] fetch options

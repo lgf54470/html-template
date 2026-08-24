@@ -6,6 +6,7 @@ import { BaseComponent } from '../core/component/index.js';
 import { icon } from '../shared/icons/index.js';
 import { getThemePref, setThemePref } from '../core/theme/index.js';
 import { emit, on } from '../core/event-bus/index.js';
+import { clearSession } from '../core/api-client/index.js';
 import { createLogger } from '../core/logger/index.js';
 
 const log = createLogger({ app: 'web', module: 'header' });
@@ -97,8 +98,7 @@ export class AppHeader extends BaseComponent {
       color: 'hsl(var(--color-muted-foreground))',
     });
     logoutBtn.addEventListener('click', () => {
-      sessionStorage.removeItem('session:token');
-      localStorage.removeItem('session:token');
+      clearSession();
       window.location.href = '/login';
     });
     right.appendChild(logoutBtn);

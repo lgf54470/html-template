@@ -22,6 +22,9 @@ let currentLocale = 'zh-CN';
  */
 async function loadLocaleFile(url) {
   try {
+    // Exemption from api-client: locale JSON files are static resources,
+    // not API endpoints — they do not need auth headers or error normalization.
+    // (AGENTS.md § 4.4 exemption, documented in 合规审计报告 P3-18)
     const resp = await fetch(url);
     if (!resp.ok) {
       log.warn('locale file not found', { url, status: resp.status });

@@ -42,6 +42,7 @@ export function registerSettingsRoutes(app) {
       const result = await setSetting(key, String(body.value ?? ''), body.isEncrypted ? 1 : 0);
       return ok(c, result);
     } catch (err) {
+      if (err.code && err.status) return fail(c, err.code, err.message, err.status);
       log.error('failed to set setting', err, { traceId: c.get('traceId') });
       return fail(c, 'INTERNAL_ERROR', 'Failed to set setting', 500);
     }
@@ -54,6 +55,7 @@ export function registerSettingsRoutes(app) {
       await deleteSetting(key);
       return ok(c, { deleted: true });
     } catch (err) {
+      if (err.code && err.status) return fail(c, err.code, err.message, err.status);
       log.error('failed to delete setting', err, { traceId: c.get('traceId') });
       return fail(c, 'INTERNAL_ERROR', 'Failed to delete setting', 500);
     }

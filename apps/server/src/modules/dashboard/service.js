@@ -8,14 +8,11 @@ const log = createLogger({ app: 'server', module: 'dashboard' });
 
 /**
  * Get dashboard summary statistics.
+ * SEC-008: No longer leaks process.uptime() or platform info to clients.
  */
 export async function getDashboardSummary() {
-  // In a real app, this would aggregate across module repositories.
-  // For now, return placeholder data.
   return {
     notes: { total: 0, tags: 0 },
     chat: { conversations: 0 },
-    uptime: process.uptime(),
-    platform: process.env.__platform || 'node',
   };
 }

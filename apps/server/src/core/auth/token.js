@@ -4,6 +4,16 @@
  */
 
 const ENCODER = new TextEncoder();
+// SEC-010: In-process token revocation blacklist (cleared on restart)
+const revokedTokens = new Map();
+
+export function revokeToken(sid) {
+  revokedTokens.set(sid, Date.now());
+}
+
+export function isTokenRevoked(sid) {
+  return revokedTokens.has(sid);
+}
 
 function base64url(buf) {
   return btoa(String.fromCharCode(...new Uint8Array(buf)))
@@ -76,6 +86,8 @@ export async function verifyToken(token, key) {
     if (!valid) return null;
     const payload = JSON.parse(DECODER.decode(base64urlToBytes(body)));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return null;
+    // SEC-010: Check revocation blacklist
+    if (payload.sid && isTokenRevoked(payload.sid)) return null;
     return payload;
   } catch {
     return null;

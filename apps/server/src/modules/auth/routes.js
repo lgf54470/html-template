@@ -3,6 +3,7 @@
  */
 
 import { login } from './service.js';
+import { revokeToken } from '../../core/auth/token.js';
 import { ok, fail } from '../../core/http/index.js';
 import { createLogger } from '../../core/logger/index.js';
 
@@ -46,6 +47,16 @@ export function registerAuthRoutes(app, hmacKey) {
       log.error('login failed', err, { traceId: c.get('traceId') });
       return fail(c, 'INTERNAL_ERROR', 'Login failed', 500);
     }
+  });
+
+  // POST /api/auth/logout — revoke current session token (SEC-010)
+  app.post('/api/auth/logout', async (c) => {
+    const session = c.get('session');
+    if (session?.sid) {
+      revokeToken(session.sid);
+      log.info('session revoked', { sid: session.sid });
+    }
+    return ok(c, { loggedOut: true });
   });
 
   log.info('auth routes registered');

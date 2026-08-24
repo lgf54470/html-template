@@ -19,12 +19,26 @@ export async function getNote(id) {
 }
 
 export async function addNote(data) {
+  // SEC-006: Enforce field length limits to prevent storage DoS
+  if (data.title && data.title.length > 500) {
+    throw { code: 'VALIDATION_ERROR', message: 'Title exceeds 500 characters', status: 400 };
+  }
+  if (data.content && data.content.length > 100_000) {
+    throw { code: 'VALIDATION_ERROR', message: 'Content exceeds 100KB', status: 400 };
+  }
   return createNote(data);
 }
 
 export async function editNote(id, data) {
   const existing = await getNoteById(id);
   if (!existing) throw { code: ERROR_CODES.NOTES_NOT_FOUND, message: 'Note not found', status: 404 };
+  // SEC-006: Enforce field length limits
+  if (data.title && data.title.length > 500) {
+    throw { code: 'VALIDATION_ERROR', message: 'Title exceeds 500 characters', status: 400 };
+  }
+  if (data.content && data.content.length > 100_000) {
+    throw { code: 'VALIDATION_ERROR', message: 'Content exceeds 100KB', status: 400 };
+  }
   await updateNote(id, data);
 }
 

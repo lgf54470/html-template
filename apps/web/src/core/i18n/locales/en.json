@@ -1,0 +1,21 @@
+{
+  "app.title": "Vanilla JS Template",
+  "nav.dashboard": "Dashboard",
+  "nav.notes": "Notes",
+  "nav.chat": "Chat",
+  "nav.settings": "Settings",
+  "common.save": "Save",
+  "common.cancel": "Cancel",
+  "common.delete": "Delete",
+  "common.confirm": "Confirm",
+  "common.loading": "Loading...",
+  "common.error": "Error",
+  "common.retry": "Retry",
+  "auth.login": "Login",
+  "auth.password": "Password",
+  "auth.logout": "Logout",
+  "auth.session.expired": "Session expired, please login again",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  "theme.system": "System"
+}

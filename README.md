@@ -179,6 +179,24 @@ just dev
 - 提交信息遵循 [Conventional Commits](https://www.conventionalcommits.org/)，正文**必须逐文件**说明改动到方法/组件级别，详见 [AGENTS.md § 13](./AGENTS.md#13-git-提交规范细则)。
 - 单文件硬性上限 **500 行**，超限必须按业务逻辑拆分。
 - 新增模块前请先阅读 [AGENTS.md § 4](./AGENTS.md#4-新增修改前端模块的标准流程)。
+- **新增模块前务必过一遍 [AGENTS.md § 18 自检清单](./AGENTS.md#18-新增模块自检清单基于实际踩坑经验)**（浏览器兼容性、鉴权、安全、性能、内存泄漏 7 大类 40+ 项）。
+
+## 踩坑速查表 🔥
+
+> 完整对策见 [ARCHITECTURE.md § 15](./ARCHITECTURE.md#15-踩坑记录与防护清单)
+
+| 症状 | 根因 | 一句话修复 |
+|---|---|---|
+| 页面空白、控制台无报错 | JS 中 `import './styles.css'` | 用 `<link rel="stylesheet">` |
+| 页面空白、控制台无报错 | `app.js` 用了 top-level await | 改为内联静态数组 |
+| 登录按钮点击无反应 | `<ui-button>` 事件未绑定 | 原生 `<button>` + `onclick` |
+| `TypeError: private method is not writable` | `#method = this.#method.bind(this)` | 用箭头函数字段 |
+| 输入密码永远 401 | `.env` 中 hash 是模板占位符 | 留空 `AUTH_PASSWORD_HASH` |
+| 刷新后内容重复 | 模块被双重挂载 | 只保留事件处理器单一入口 |
+| 内存持续增长 | `rateLimitStore` 无清理 | `setInterval` 定期清理 + `unref()` |
+| Sidebar 闪烁重建 | 路由切换时全量重建 DOM | 增量更新 CSS 类 |
+| Dashboard 慢 (Turso) | 两次独立 HTTP query | 合并为单条子查询 |
+| `getSetting` 慢 | 全表扫描 + Array.find | 直接用 PRIMARY KEY 查询 |
 
 ## License
 

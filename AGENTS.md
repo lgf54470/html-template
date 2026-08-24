@@ -274,3 +274,67 @@ Closes #128
 3. 在 `justfile` 新增 `deploy-<platform>` recipe，在 `.github/workflows/` 新增对应部署工作流。
 4. 补充 `docs/deploy/<platform>.md`，更新 `README.md` 的部署矩阵表。
 5. 更新 `ARCHITECTURE.md § 8.1` 平台矩阵表。
+
+
+## 18. 新增模块自检清单（基于实际踩坑经验）
+
+> 以下清单来自 2025-08 全面审计中发现的 20 项合规违规 + 17 项安全问题 + 14 项性能问题。**每新增一个模块都必须逐条核查。**
+
+### 18.1 浏览器/前端
+
+- [ ] 模块是否有 `import './*.css'`？浏览器不支持，必须用 `<link>`。
+- [ ] `app.js` 的 `moduleRegistry` 是否使用了 `top-level await`？必须用内联静态数组。
+- [ ] 登录视图是否用了 `<ui-button>` / `<ui-input>` 等 Web Component wrapper？优先用原生 HTML 元素。
+- [ ] `innerHTML` 中插入的翻译文本是否经 `escapeHtml()` 转义？
+- [ ] 组件 `_handleClick` 等方法是否在 `render()` 末尾显式 `addEventListener`？
+- [ ] 私有方法是否误用了 `.bind(this)`？改用箭头函数字段。
+- [ ] 模块是否有 `module.config.js`（菜单/路由/权限清单）？
+- [ ] 模块是否有 `state.js`（私有状态切片）？
+- [ ] 模块的 `locales/{zh-CN,zh-TW,en}.json` 三个语言文件键是否完全一致？
+
+### 18.2 后端/数据库
+
+- [ ] 模块是否有 `schema.sql`？表名是否遵循 `[module]_[entity]` 命名？
+- [ ] 新增字段是否需要加密？检查 `ENCRYPTED_FIELDS` 常量。
+- [ ] `repository.js` 写入前是否调用 `encryptFields()`？读出后是否调用 `decryptFields()`？
+- [ ] SQL 是否全部使用 `?` 占位符？严禁拼接字符串。
+- [ ] 增删改查是否合并为单次操作（用 `result.changes` 判断存在性）而非 SELECT + 操作两次查询？
+- [ ] 分页是否使用游标分页（`WHERE id < ?`）而非 OFFSET？
+- [ ] 是否有 `process.uptime()` / `process.env.__platform` 等运行时信息返回给客户端？
+
+### 18.3 安全
+
+- [ ] 新增的 API 端点默认必须受鉴权保护（除非列入 `PUBLIC_PATHS`）。
+- [ ] IP 获取是否信任了客户端 `X-Forwarded-For`？只能取平台注入头。
+- [ ] 是否对请求体大小做了上限（`MAX_BODY_SIZE`）？
+- [ ] 是否对字段长度做了校验（title ≤500字符，content ≤100KB）？
+- [ ] Settings API 是否拒绝对 `settings:auth:` / `settings:crypto:` 前缀的修改？
+- [ ] 生产环境 `AUTH_PASSWORD_HASH` / `AUTH_TOKEN_SECRET` 是否配置了？
+- [ ] 日志是否会对 `password` / `token` / `secret` 脱敏？
+
+### 18.4 性能
+
+- [ ] 路由切换时是否复用了已有 DOM（而非 `innerHTML=''` 全量重建）？
+- [ ] 单条查询是否使用了索引（不要全表扫描后 `Array.find()`）？
+- [ ] 行级解密是否用了 `Promise.all` 并行而非串行 `for-await`？
+- [ ] 是否存在同一请求内的 N+1 查询（循环体内调数据库）？
+- [ ] 缓存的 Map/Set 是否有定期清理过期条目的机制？
+
+### 18.5 测试
+
+- [ ] `service.js` 是否有单元测试（mock repository）？
+- [ ] `routes.js` 是否有集成测试（Hono `app.request()`）？
+- [ ] 模块新增的纯函数是否在 `tests/` 下有覆盖？
+- [ ] 测试是否放在 `apps/web/tests/` 或 `apps/server/tests/` 而非模块目录内？
+
+### 18.6 日志
+
+- [ ] 是否用 `createLogger({ app, module })` 创建而非裸 `console.*`？
+- [ ] 跨前端到后端的请求是否透传了 `traceId`？
+- [ ] 是否误将 password / token 对象传给日志方法（应只有 `[REDACTED]`）？
+
+### 18.7 文档
+
+- [ ] 本次改动是否引入了新的第三方 npm 包？需写 ADR。
+- [ ] 是否启用了 `public-api.js` 跨模块例外？需写 ADR。
+- [ ] 是否触发了 ARCHITECTURE.md §15 中的任何已知错误模式？需在 commit message 中注明。

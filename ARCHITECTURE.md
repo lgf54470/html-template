@@ -762,3 +762,67 @@ jobs:
 | Design Token | 用 CSS 变量表达的视觉基础单位（颜色/圆角/间距/字号） |
 | 边界检查 (Boundary Check) | `scripts/check-module-boundaries.mjs` 对非法跨模块 import 的静态扫描 |
 | Tier 0/1/2 依赖 | 见 § 2 三层依赖模型 |
+
+
+## 15. 踩坑记录与防护清单
+
+> 本章来自实际开发中反复出现的 Bug 模式，按类型分列。**新增模块时逐条核对。**
+
+### 15.1 浏览器兼容性
+
+| ❌ 已知错误模式 | ✅ 正确做法 |
+|---|---|
+| `import './styles.css'` 写在 JS 入口中 — 浏览器拒绝执行 `text/css` MIME type 作为 ES module，整个模块图谱静默失败（**页面空白、无报错**） | CSS 一律通过 `<link rel="stylesheet">` 加载，JS 不 import CSS |
+| `import { moduleRegistry } from './app.js'` 而 `app.js` 中含有 `top-level await` + 动态 `import()` — 任一子模块失败则整个依赖链静默中断 | 模块注册表使用**内联静态数组**；`top-level await` 仅用于非关键初始化且必须有 `.catch()` 兜底 |
+| 自定义元素（Web Components）中 `connectedCallback` → `render()` → `innerHTML=''` 清除内部 DOM 后再 `appendChild`，但外部已获取的 DOM 引用失效 | 渲染时用 `textContent` + `createElement` 替代 `innerHTML`；或在 `render()` 末尾重新 `querySelector` 获取内部节点 |
+
+### 15.2 鉴权与登录
+
+| ❌ 已知错误模式 | ✅ 正确做法 |
+|---|---|
+| `.env` 中 `AUTH_PASSWORD_HASH=pbkdf2$sha256$600000$<salt-base64>$<hash-base64>`（模板占位符）— `atob('<salt-base64>')` 抛异常 → `verifyPassword` 静默返回 false → **所有密码被拒绝** | `.env` 中若未设置真实 hash，`AUTH_PASSWORD_HASH` 必须**留空或注释掉**；`service.js` 中同时检测占位符字符串并降级 dev 模式 |
+| `#handleSubmit` 声明为私有方法后 `this.#handleSubmit = this.#handleSubmit.bind(this)` — 私有方法不可写 → `TypeError` | 需要绑定的方法用箭头函数字段：`#handleSubmit = async () => { ... }` |
+| `X-Forwarded-For` 头由客户端控制 — 攻击者每次换 IP 可绕过速率限制 | 仅信任平台注入的 `CF-Connecting-IP` 或 socket remoteAddress |
+| `NODE_ENV=production` 但 `AUTH_PASSWORD_HASH` 未设置 → 任意密码登录 | 生产环境强制校验：若未配置 hash 则 `fatal` 拒绝启动 |
+| 退出登录仅清除前端 storage — token 在过期前始终有效（无法主动吊销） | 新增 `POST /api/auth/logout` 端点 + 进程内令牌黑名单 |
+
+### 15.3 数据安全
+
+| ❌ 已知错误模式 | ✅ 正确做法 |
+|---|---|
+| 敏感字段（标题、内容、API Key）直接 `INSERT` 明文入库 | repository 写入前调用 `encryptFields(record, fieldNames, key)`，读出后调用 `decryptFields` |
+| `localStorage.setItem('session:token', ...)` 散布在业务模块代码中 | 会话令牌读写统一通过 `core/api-client` 的 `clearSession()` |
+| `DELETE/PUT /api/settings/:key` 接受任意 key（含 `settings:auth:password-hash`） | 维护 `PROTECTED_PREFIXES` 列表，拒绝修改系统关键 key |
+| `process.uptime()` / `process.env.__platform` 暴露给客户端 | 生产响应不包含运行时内部信息 |
+
+### 15.4 性能退化
+
+| ❌ 已知错误模式 | ✅ 正确做法 |
+|---|---|
+| `setModules()` 每次路由切换全量 `innerHTML=''` 重建 sidebar DOM + 重新解析 SVG 图标 | 模块列表不变时仅 `#updateActive()` 切换 CSS 类，不重建 DOM |
+| `getSetting(key)` → `getAllSettings()` 全表加载 → `Array.find()` O(n) 扫描 | 直接用 `repo.findByKey(key)` 走 PRIMARY KEY 索引 O(1) |
+| `listNotes` 中 `for (row of rows) await decryptFields(row)` 串行解密 | 用 `Promise.all(rows.map(r => decryptFields(r)))` 并行解密 |
+| `deleteNote` 先 `SELECT` 检查存在 → 再 `DELETE`（两次查询） | 单次 `DELETE` 后用 `result.changes === 0` 判断不存在 |
+| Turso Dashboard 两次独立 `db.query()`（两次 HTTP） | 合并为单条子查询 SQL 或 pipeline 批量执行 |
+
+### 15.5 内存/资源泄漏
+
+| ❌ 已知错误模式 | ✅ 正确做法 |
+|---|---|
+| `rateLimitStore` Map 中过期条目永不清理 → 运行 30 天后数十万条目 | 定期扫描清理（`setInterval` + `unref()`），或使用 TTL Map |
+| `app-shell` 中 `handleRouteChange()` 既通过事件处理器又直接调用 → 模块被挂载两次 | 只保留一个挂载路径；事件处理器是单一入口点 |
+
+### 15.6 事件与 DOM
+
+| ❌ 已知错误模式 | ✅ 正确做法 |
+|---|---|
+| `<ui-button>` 内部 `_handleClick` 方法定义了但从未 `addEventListener` 到内部 `<button>` — 点击无响应 | 在 `connectedCallback` 末尾或 `render()` 末尾显式绑定事件 |
+| 使用 `<input>` 的 Web Component wrapper（`<ui-input>`） — `input.value` getter 返回空字符串（内部 DOM 尚未渲染） | 业务视图优先使用原生 `<input>`；自定义元素仅用于可复用交互模式 |
+| `innerHTML` 模板字符串中直接插入 `t('key')` 翻译文本 — i18n JSON 若被投毒可 XSS | 翻译文本经 `escapeHtml()` 后再插入 innerHTML；子元素文本用 `textContent` |
+
+### 15.7 日志与调试
+
+| ❌ 已知错误模式 | ✅ 正确做法 |
+|---|---|
+| `console.error()` / `console.log()` 残留在提交中 | 统一用 `createLogger()` + `log.error()`；前端 logger 的 `console.log` 仅用于内部实现 |
+| `formatData()` 中 `JSON.stringify(v)` 任何对象字面量 — token/password 被明文打印 | 敏感 key 自动替换为 `[REDACTED]`：`password|token|secret|key|auth|credential|apiKey` |

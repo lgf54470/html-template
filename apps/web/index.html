@@ -19,8 +19,9 @@
   <link rel="stylesheet" href="/src/shared/styles/tokens.css">
   <link rel="stylesheet" href="/src/shared/styles/base.css">
   <link rel="stylesheet" href="/src/shared/styles/utilities.css">
+  <link rel="stylesheet" href="/src/shared/styles/layout.css">
 
-  <!-- Critical CSS subset for initial paint -->
+  <!-- Critical color subset for FOUC prevention only (layout in layout.css) -->
   <style>
     body {
       margin: 0;
@@ -36,25 +37,6 @@
     [data-theme='dark'] {
       --color-background: 240 10% 3.9%;
       --color-foreground: 0 0% 98%;
-    }
-
-    /* App shell — CSS Grid layout (ARCHITECTURE.md § 5.1) */
-    app-shell {
-      display: grid;
-      grid-template-columns: var(--sidebar-width) 1fr;
-      grid-template-rows: var(--header-height) 1fr;
-      grid-template-areas: "sidebar header" "sidebar main";
-      block-size: 100dvh;
-      overflow: hidden;
-    }
-    .app-shell__sidebar { grid-area: sidebar; overflow: hidden; }
-    .app-shell__header  { grid-area: header;  position: sticky; inset-block-start: 0; }
-    .app-shell__main    { grid-area: main;    overflow-y: auto; }
-
-    /* Toast animation */
-    @keyframes toast-in {
-      from { opacity: 0; transform: translateY(0.5rem); }
-      to   { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>

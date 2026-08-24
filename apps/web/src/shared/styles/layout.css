@@ -1,0 +1,41 @@
+/* ==========================================================================
+   Layout styles — AppShell grid, sidebar, header, main.
+   Extracted from index.html inline <style> per ARCHITECTURE.md § 5.1 and § 5.8.
+   ========================================================================== */
+
+app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-rows: var(--header-height) 1fr;
+  grid-template-areas: "sidebar header" "sidebar main";
+  block-size: 100dvh;
+  overflow: hidden;
+}
+
+.app-shell__sidebar {
+  grid-area: sidebar;
+  overflow: hidden;
+}
+
+.app-shell__header {
+  grid-area: header;
+  position: sticky;
+  inset-block-start: 0;
+}
+
+.app-shell__main {
+  grid-area: main;
+  overflow-y: auto;
+}
+
+/* Toast animation — used by shared/components/composed/toast.js */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

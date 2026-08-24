@@ -80,6 +80,20 @@ export async function createApp(env = {}) {
     await next();
   });
 
+  // 5b. CSP — per ARCHITECTURE.md ￯ﾂﾺ 10 å®￯ﾅﾸﾅﾺﾇ
+  app.use('/api/*', async (c, next) => {
+    await next();
+    const ct = c.res.headers.get('Content-Type') || '';
+    if (ct.includes('text/html') || ct.includes('application/json')) {
+      c.res.headers.set(
+        'Content-Security-Policy',
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+        "img-src 'self' data:; connect-src 'self'; font-src 'self'; " +
+        "form-action 'self'; base-uri 'self'; object-src 'none'"
+      );
+    }
+  });
+
   // 6. Health check
   app.get('/api/health', (c) => c.json({ ok: true, data: { status: 'healthy' } }));
 

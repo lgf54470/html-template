@@ -74,11 +74,10 @@ export class AppShell extends BaseComponent {
       window.location.href = '/login';
     });
 
-    // Trigger initial route
-    const initialRoute = handleRouteChange();
-    if (initialRoute) {
-      this.#mainSlot.mountModule(initialRoute.moduleConfig, ctx);
-    }
+    // Trigger initial route — the router:change handler above will
+    // handle mounting via this.#mainSlot.mountModule(), so we do NOT
+    // call mountModule again here (would double-mount).
+    handleRouteChange();
 
     log.info('app shell initialized');
   }

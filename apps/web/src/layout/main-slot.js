@@ -27,12 +27,17 @@ export class MainSlot extends BaseComponent {
    * @param {object} ctx Context to pass to the module
    */
   async mountModule(moduleConfig, ctx) {
+    // PERF-004: Skip if the same module is already mounted
+    const targetId = moduleConfig.id;
+    if (this.#currentModule === targetId) return;
+
     // Unmount previous module
     if (this.#currentUnmount) {
       try { this.#currentUnmount(); } catch (err) { /* ignore */ }
       this.#currentUnmount = null;
     }
 
+    this.#currentModule = targetId;
     this.textContent = '';
     const loader = document.createElement('div');
     Object.assign(loader.style, {
@@ -49,6 +54,7 @@ export class MainSlot extends BaseComponent {
       await mod.mount(this, ctx);
       this.#currentUnmount = mod.unmount;
     } catch (err) {
+      this.#currentModule = null;
       this.textContent = '';
       const errorEl = document.createElement('div');
       Object.assign(errorEl.style, {

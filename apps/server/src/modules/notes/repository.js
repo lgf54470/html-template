@@ -49,11 +49,9 @@ export async function listNotes(cursor, limit = 20) {
     );
   }
 
-  // Decrypt returned rows
+  // PERF-007: Decrypt rows in parallel (each is an independent async op)
   if (decryptKeys) {
-    for (const row of rows) {
-      await decryptFields(row, ENCRYPTED_FIELDS, decryptKeys);
-    }
+    await Promise.all(rows.map(row => decryptFields(row, ENCRYPTED_FIELDS, decryptKeys)));
   }
   return rows;
 }

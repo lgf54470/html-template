@@ -13,6 +13,15 @@ const rateLimitStore = new Map();
 const MAX_ATTEMPTS = 5;
 const WINDOW_MS = 60_000; // 1 minute
 
+// PERF-003: Periodic cleanup of stale entries to prevent unbounded memory growth
+const CLEANUP_INTERVAL_MS = 5 * 60_000;
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, entry] of rateLimitStore) {
+    if (now - entry.windowStart > WINDOW_MS * 2) rateLimitStore.delete(ip);
+  }
+}, CLEANUP_INTERVAL_MS).unref();
+
 /**
  * Verify a plaintext password against a PBKDF2 hash.
  * Hash format: pbkdf2$sha256$iterations$salt-base64$hash-base64

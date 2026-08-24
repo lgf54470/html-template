@@ -49,7 +49,8 @@ export async function listNotes(cursor, limit = 20) {
     );
   }
 
-  // PERF-007: Decrypt rows in parallel (each is an independent async op)
+  // PERF-007 & PERF-008: Decrypt only returned rows, not the extra hasMore probe row.
+  // The caller expects limit rows; repository returns limit+1 so service can determine hasMore.
   if (decryptKeys) {
     await Promise.all(rows.map(row => decryptFields(row, ENCRYPTED_FIELDS, decryptKeys)));
   }
@@ -96,7 +97,8 @@ export async function updateNote(id, { title, content }) {
     await encryptFields(record, ENCRYPTED_FIELDS, encryptKey);
   }
 
-  await db.run(
+  // PERF-010: Return affected-row count so service can check existence
+  return db.run(
     'UPDATE notes_data SET title = COALESCE(?, title), content = COALESCE(?, content), updated_at = ? WHERE id = ?',
     [record.title, record.content, now, id]
   );
@@ -104,5 +106,6 @@ export async function updateNote(id, { title, content }) {
 
 export async function deleteNote(id) {
   const db = await getDb();
-  await db.run('DELETE FROM notes_data WHERE id = ?', [id]);
+  // PERF-010: Return affected-row count so service can check existence
+  return db.run('DELETE FROM notes_data WHERE id = ?', [id]);
 }

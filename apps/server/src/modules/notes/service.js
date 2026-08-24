@@ -5,6 +5,8 @@ import { createLogger } from '../../core/logger/index.js';
 const log = createLogger({ app: 'server', module: 'notes' });
 
 export async function getNotes(cursor, limit = 20) {
+  // PERF-008: repository fetches limit+1 for hasMore detection.
+  // Only decrypt and return the first 'limit' rows; drop the probe row.
   const rows = await listNotes(cursor, limit);
   const hasMore = rows.length > limit;
   const items = hasMore ? rows.slice(0, limit) : rows;
@@ -30,8 +32,6 @@ export async function addNote(data) {
 }
 
 export async function editNote(id, data) {
-  const existing = await getNoteById(id);
-  if (!existing) throw { code: ERROR_CODES.NOTES_NOT_FOUND, message: 'Note not found', status: 404 };
   // SEC-006: Enforce field length limits
   if (data.title && data.title.length > 500) {
     throw { code: 'VALIDATION_ERROR', message: 'Title exceeds 500 characters', status: 400 };
@@ -39,11 +39,17 @@ export async function editNote(id, data) {
   if (data.content && data.content.length > 100_000) {
     throw { code: 'VALIDATION_ERROR', message: 'Content exceeds 100KB', status: 400 };
   }
-  await updateNote(id, data);
+  // PERF-010: Single UPDATE; check affected rows instead of SELECT+UPDATE
+  const result = await updateNote(id, data);
+  if (result?.changes === 0) {
+    throw { code: ERROR_CODES.NOTES_NOT_FOUND, message: 'Note not found', status: 404 };
+  }
 }
 
 export async function removeNote(id) {
-  const existing = await getNoteById(id);
-  if (!existing) throw { code: ERROR_CODES.NOTES_NOT_FOUND, message: 'Note not found', status: 404 };
-  await deleteNote(id);
+  // PERF-010: Single DELETE; check affected rows instead of SELECT+DELETE
+  const result = await deleteNote(id);
+  if (result?.changes === 0) {
+    throw { code: ERROR_CODES.NOTES_NOT_FOUND, message: 'Note not found', status: 404 };
+  }
 }

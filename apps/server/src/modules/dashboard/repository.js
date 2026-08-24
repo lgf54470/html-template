@@ -18,15 +18,16 @@ const log = createLogger({ app: 'server', module: 'dashboard' });
 export async function getStats() {
   const db = await getDb();
 
-  const notesResult = await db.query(
-    'SELECT COUNT(*) as count FROM notes_data'
-  );
-  const conversationsResult = await db.query(
-    'SELECT COUNT(*) as count FROM chat_conversations'
+  // PERF-005: Single combined query instead of two sequential round-trips.
+  // On Turso this saves one HTTP call (~5-30ms); on SQLite still O(1+1).
+  const rows = await db.query(
+    `SELECT
+      (SELECT COUNT(*) FROM notes_data) as notes,
+      (SELECT COUNT(*) FROM chat_conversations) as conversations`
   );
 
   return {
-    notes: notesResult[0]?.count ?? 0,
-    conversations: conversationsResult[0]?.count ?? 0,
+    notes: rows[0]?.notes ?? 0,
+    conversations: rows[0]?.conversations ?? 0,
   };
 }

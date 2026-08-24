@@ -23,6 +23,8 @@ export class SqliteAdapter {
     this.#db = new DatabaseSync(this.#path);
     this.#db.exec('PRAGMA journal_mode=WAL');
     this.#db.exec('PRAGMA foreign_keys=ON');
+    // PERF-006: Auto-checkpoint WAL every 1000 pages to prevent unbounded growth
+    this.#db.exec('PRAGMA wal_autocheckpoint=1000');
     log.info('SQLite adapter initialized', { path: this.#path });
   }
 

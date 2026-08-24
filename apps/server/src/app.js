@@ -1,0 +1,103 @@
+/**
+ * Hono application assembly — middleware chain and module route registration.
+ *
+ * Middleware order:
+ *   1. requestId (X-Trace-Id)
+ *   2. logger
+ *   3. errorHandler
+ *   4. auth (except /api/auth/login, /api/health)
+ *   5. Module routes
+ */
+
+import { Hono } from 'hono';
+import { requestIdMiddleware, errorHandler } from './core/http/index.js';
+import { authMiddleware, importHmacKey } from './core/auth/index.js';
+import { createLogger } from './core/logger/index.js';
+
+const log = createLogger({ app: 'server', module: 'app' });
+
+/** @type {Map<string, CryptoKey>} */
+let _hmacKey = null;
+
+async function getHmacKey() {
+  if (_hmacKey) return _hmacKey;
+  const secret = process.env.AUTH_TOKEN_SECRET;
+  if (!secret) {
+    log.warn('AUTH_TOKEN_SECRET not set — using ephemeral key (sessions will not survive restarts)');
+    const raw = crypto.getRandomValues(new Uint8Array(32));
+    _hmacKey = await crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+    return _hmacKey;
+  }
+  _hmacKey = await importHmacKey(secret);
+  return _hmacKey;
+}
+
+/**
+ * Create and configure the Hono application.
+ * @param {object} [env] Platform environment override
+ * @returns {Promise<Hono>}
+ */
+export async function createApp(env = {}) {
+  const app = new Hono();
+
+  // Merge env into process.env for convenience
+  if (env) {
+    for (const [k, v] of Object.entries(env)) {
+      if (typeof v === 'string') process.env[k] = v;
+    }
+  }
+
+  const hmacKey = await getHmacKey();
+  const authMw = authMiddleware(hmacKey);
+
+  // 1. Request ID
+  app.use('*', requestIdMiddleware());
+
+  // 2. Logger middleware
+  app.use('*', async (c, next) => {
+    const start = Date.now();
+    await next();
+    const ms = Date.now() - start;
+    log.info(`${c.req.method} ${c.req.path}`, { status: c.res.status, ms, traceId: c.get('traceId') });
+  });
+
+  // 3. Error handler
+  app.onError(errorHandler);
+
+  // 4. Auth (skips login and health internally)
+  const PUBLIC_PATHS = ['/api/auth/login', '/api/health'];
+  app.use('/api/*', async (c, next) => {
+    if (PUBLIC_PATHS.includes(c.req.path)) return next();
+    return authMw(c, next);
+  });
+
+  // 5. CORS helper
+  app.use('/api/*', async (c, next) => {
+    c.res.headers.set('Access-Control-Allow-Origin', '*');
+    c.res.headers.set('Access-Control-Allow-Headers', 'Content-Type, X-Auth-Password, X-Trace-Id, X-Locale');
+    c.res.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    if (c.req.method === 'OPTIONS') return new Response(null, { status: 204, headers: c.res.headers });
+    await next();
+  });
+
+  // 6. Health check
+  app.get('/api/health', (c) => c.json({ ok: true, data: { status: 'healthy' } }));
+
+  // 7. Register auth routes
+  const { registerAuthRoutes } = await import('./modules/auth/routes.js');
+  registerAuthRoutes(app, hmacKey);
+
+  // 8. Register settings routes
+  const { registerSettingsRoutes } = await import('./modules/settings/routes.js');
+  registerSettingsRoutes(app);
+
+  // 9. Register dashboard routes
+  const { registerDashboardRoutes } = await import('./modules/dashboard/routes.js');
+  registerDashboardRoutes(app);
+
+  // 10. Register notes routes
+  const { registerNotesRoutes } = await import('./modules/notes/routes.js');
+  registerNotesRoutes(app);
+
+  return app;
+}

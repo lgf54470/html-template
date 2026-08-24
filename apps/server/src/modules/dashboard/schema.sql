@@ -1,0 +1,2 @@
+-- Dashboard module: No dedicated tables — aggregates data from other modules.
+-- Dashboard queries are read-only aggregations across module data.

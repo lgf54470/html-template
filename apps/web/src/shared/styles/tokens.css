@@ -107,6 +107,9 @@
   --color-ring: 240 3.7% 15.9%;
   --color-destructive: 0 62.8% 30.6%;
   --color-destructive-foreground: 0 0% 98%;
+  --color-success: 142 60% 35%;
+  --color-warning: 38 80% 45%;
+  --color-info: 200 90% 45%;
 
   --color-card: 240 10% 3.9%;
   --color-card-foreground: 0 0% 98%;

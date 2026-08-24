@@ -15,10 +15,10 @@ build-web:
 test: test-unit test-integration
 
 test-unit:
-	node --test apps/web/tests/unit/*.test.js apps/server/tests/unit/*.test.js 2>/dev/null || echo "No unit tests yet"
+	node --test apps/web/tests/unit/*.test.js apps/server/tests/unit/*.test.js
 
 test-integration:
-	node --test apps/server/tests/integration/*.test.js 2>/dev/null || echo "No integration tests yet"
+	node --test apps/server/tests/integration/*.test.js
 
 test-e2e:
 	node scripts/cdp-client.mjs

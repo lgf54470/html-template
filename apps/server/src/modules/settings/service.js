@@ -30,11 +30,12 @@ export async function getAllSettings() {
 }
 
 /**
- * Get a single setting by key.
+ * Get a single setting by key — direct indexed lookup O(1).
+ * PERF-002: Uses repo.findByKey (PRIMARY KEY index) instead of
+ * loading all settings and doing O(n) Array.find().
  */
 export async function getSetting(key) {
-  const all = await getAllSettings();
-  return all.find(r => r.key === key) || null;
+  return repo.findByKey(key);
 }
 
 /**

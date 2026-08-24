@@ -1,6 +1,9 @@
 /**
  * Sidebar — navigation sidebar with module menu items.
  * Responsive: full width (desktop), collapsed icons (tablet), drawer (mobile).
+ *
+ * PERF-001: On route changes only updates active-state CSS; avoids full DOM rebuild
+ * unless the module list actually changes.
  */
 
 import { BaseComponent } from '../core/component/index.js';
@@ -10,14 +13,46 @@ import { createLogger } from '../core/logger/index.js';
 
 const log = createLogger({ app: 'web', module: 'sidebar' });
 
+function sameModuleIds(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].id !== b[i].id) return false;
+  }
+  return true;
+}
+
 export class AppSidebar extends BaseComponent {
   static componentName = 'app-sidebar';
 
   #modules = [];
+  #rendered = false;
 
   setModules(modules) {
-    this.#modules = modules.filter(m => m.id !== 'auth');
+    const filtered = modules.filter(m => m.id !== 'auth');
+    // PERF-001: Only fully re-render if the module list actually changed
+    if (this.#rendered && sameModuleIds(this.#modules, filtered)) {
+      this.#updateActive();
+      return;
+    }
+    this.#modules = filtered;
     this.render();
+    this.#rendered = true;
+  }
+
+  /**
+   * Update only the active-state styling — no DOM destruction/recreation.
+   */
+  #updateActive() {
+    const currentModuleId = getCurrentModuleId();
+    for (const item of this.querySelectorAll('.sidebar__item')) {
+      const modId = item.dataset.moduleId;
+      const isActive = modId === currentModuleId;
+      Object.assign(item.style, {
+        fontWeight: isActive ? 'var(--font-weight-semibold)' : 'var(--font-weight-normal)',
+        color: isActive ? 'hsl(var(--color-primary))' : 'hsl(var(--color-muted-foreground))',
+        backgroundColor: isActive ? 'hsl(var(--color-muted))' : 'transparent',
+      });
+    }
   }
 
   render() {

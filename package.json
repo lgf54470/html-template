@@ -1,0 +1,24 @@
+{
+  "name": "vanilla-js-template",
+  "version": "0.1.0",
+  "private": true,
+  "description": "零运行时依赖（Hono 除外）、模块化、多平台自适应的纯 Vanilla JS 全栈项目模板",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "node apps/server/src/entry.node.js",
+    "build": "node scripts/build-web.mjs && node scripts/build-server.mjs",
+    "lint": "node scripts/check-module-boundaries.mjs && node scripts/check-style-literals.mjs && node scripts/check-i18n-keys.mjs",
+    "test": "node --test \"apps/web/tests/unit/**/*.test.js\" \"apps/server/tests/unit/**/*.test.js\" \"apps/server/tests/integration/**/*.test.js\"",
+    "test:unit": "node --test \"apps/web/tests/unit/**/*.test.js\" \"apps/server/tests/unit/**/*.test.js\"",
+    "test:integration": "node --test \"apps/server/tests/integration/**/*.test.js\"",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:seed": "node scripts/seed.mjs"
+  },
+  "dependencies": {
+    "hono": "^4.13.4"
+  }
+}

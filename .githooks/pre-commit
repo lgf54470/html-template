@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# 原生 git pre-commit hook（非 husky，AGENTS.md § 13）。
+# 使用：git config core.hooksPath .githooks
+# 自动运行 just lint 与单元测试，失败则阻止提交。
+
+set -euo pipefail
+
+echo "── pre-commit: just lint ──"
+just lint
+
+echo "── pre-commit: just test-unit ──"
+just test-unit
+
+echo "✔ pre-commit 检查通过"

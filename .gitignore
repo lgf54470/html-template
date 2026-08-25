@@ -23,6 +23,7 @@ size-report.json
 tmp/
 *.log
 .e2e-profile/
+*.bak
 
 # ---- 编辑器 / 系统 ----
 .DS_Store

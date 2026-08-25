@@ -1,0 +1,91 @@
+/**
+ * core/auth/tokens.js —— 会话令牌签发与校验（ARCHITECTURE.md § 6.4）。
+ *
+ * 格式：base64url(header).base64url(payload).base64url(signature)
+ *   - header  = { "alg": "HS256" }
+ *   - payload = { sid, dur, exp }
+ *   - signature = HMAC-SHA256(header + "." + payload, AUTH_TOKEN_SECRET)
+ *
+ * 未引入任何第三方 JWT 库；校验时先重算签名（常数时间比较）再检查 exp。
+ */
+
+import { constantTimeEqual } from './password.js';
+
+const enc = new TextEncoder();
+
+function toBase64Url(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(s) {
+  const b64 = s.replace(/-/g, '+').replace(/_/g, '/');
+  const pad = b64.length % 4 === 0 ? '' : '='.repeat(4 - (b64.length % 4));
+  const bin = atob(b64 + pad);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+/** 从 base64 环境变量解析 HMAC 密钥字节。 */
+export function parseSecret(b64) {
+  if (!b64) throw new Error('AUTH_TOKEN_SECRET is not set');
+  return fromBase64Url(b64);
+}
+
+async function hmacKey(secret) {
+  return crypto.subtle.importKey('raw', secret, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+}
+
+async function sign(data, secret) {
+  const key = await hmacKey(secret);
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(data));
+  return new Uint8Array(sig);
+}
+
+/**
+ * 签发会话令牌。
+ * @param {object} payload { sid, dur }
+ * @param {Uint8Array} secret
+ * @param {number} ttlMs 过期时间
+ * @returns {Promise<{ token: string; expiresAt: number }>}
+ */
+export async function signToken(payload, secret, ttlMs) {
+  const header = toBase64Url(enc.encode(JSON.stringify({ alg: 'HS256' })));
+  const exp = Date.now() + ttlMs;
+  const body = toBase64Url(enc.encode(JSON.stringify({ sid: payload.sid, dur: payload.dur, exp })));
+  const sig = toBase64Url(await sign(`${header}.${body}`, secret));
+  return { token: `${header}.${body}.${sig}`, expiresAt: exp };
+}
+
+/**
+ * 校验会话令牌，返回 payload；无效/过期返回 null。
+ * @param {string} token
+ * @param {Uint8Array} secret
+ * @returns {Promise<object|null>}
+ */
+export async function verifyToken(token, secret) {
+  if (typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [header, body, sig] = parts;
+  const expected = await sign(`${header}.${body}`, secret);
+  let given;
+  try {
+    given = fromBase64Url(sig);
+  } catch {
+    return null;
+  }
+  if (!constantTimeEqual(given, expected)) return null;
+  let payload;
+  try {
+    payload = JSON.parse(new TextDecoder().decode(fromBase64Url(body)));
+  } catch {
+    return null;
+  }
+  if (typeof payload.exp !== 'number' || payload.exp <= Date.now()) return null;
+  return { sid: payload.sid, dur: payload.dur, exp: payload.exp };
+}

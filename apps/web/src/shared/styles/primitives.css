@@ -1,0 +1,305 @@
+/**
+ * primitives.css —— 基础控件样式（[data-component] 已由 BaseComponent 自动附加，
+ * 这里统一用 .fb- 前缀类名 + 元素选择器，依赖 tokens.css 变量级联）。
+ */
+
+/* ===== Button ===== */
+.fb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-sm);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  white-space: nowrap;
+  user-select: none;
+}
+.fb-btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.fb-btn--default,
+.fb-btn--primary {
+  background-color: hsl(var(--color-primary));
+  color: hsl(var(--color-primary-foreground));
+}
+.fb-btn--default:hover,
+.fb-btn--primary:hover {
+  background-color: hsl(var(--color-primary) / 0.9);
+}
+.fb-btn--secondary {
+  background-color: hsl(var(--color-secondary));
+  color: hsl(var(--color-secondary-foreground));
+}
+.fb-btn--secondary:hover {
+  background-color: hsl(var(--color-secondary) / 0.8);
+}
+.fb-btn--outline {
+  background-color: hsl(var(--color-background));
+  color: hsl(var(--color-foreground));
+  border-color: hsl(var(--color-border));
+}
+.fb-btn--outline:hover {
+  background-color: hsl(var(--color-accent));
+}
+.fb-btn--ghost {
+  color: hsl(var(--color-foreground));
+}
+.fb-btn--ghost:hover {
+  background-color: hsl(var(--color-accent));
+}
+.fb-btn--destructive {
+  background-color: hsl(var(--color-destructive));
+  color: hsl(var(--color-destructive-foreground));
+}
+.fb-btn--destructive:hover {
+  background-color: hsl(var(--color-destructive) / 0.9);
+}
+.fb-btn--sm {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+}
+.fb-btn--lg {
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--font-size-base);
+}
+
+/* ===== Input / Textarea / Select ===== */
+.fb-input,
+.fb-textarea,
+.fb-select {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.fb-input__label,
+.fb-radio-group__wrap .fb-input__label,
+.fb-segmented__wrap .fb-input__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: hsl(var(--color-foreground));
+}
+.fb-input__control,
+.fb-textarea__control,
+.fb-select__control {
+  width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid hsl(var(--color-input));
+  background-color: hsl(var(--color-background));
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  color: hsl(var(--color-foreground));
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.fb-input__control:focus,
+.fb-textarea__control:focus,
+.fb-select__control:focus {
+  outline: none;
+  border-color: hsl(var(--color-ring));
+  box-shadow: 0 0 0 2px hsl(var(--color-ring) / 0.2);
+}
+.fb-input__control:disabled,
+.fb-textarea__control:disabled,
+.fb-select__control:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.fb-textarea__control {
+  resize: vertical;
+  min-height: 5rem;
+}
+.fb-input--invalid .fb-input__control {
+  border-color: hsl(var(--color-destructive));
+}
+.fb-input__error {
+  font-size: var(--font-size-xs);
+  color: hsl(var(--color-destructive));
+}
+
+/* ===== Checkbox ===== */
+.fb-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+}
+.fb-checkbox__control {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.fb-checkbox__box {
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid hsl(var(--color-input));
+  background-color: hsl(var(--color-background));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  flex-shrink: 0;
+}
+.fb-checkbox__control:checked + .fb-checkbox__box {
+  background-color: hsl(var(--color-primary));
+  border-color: hsl(var(--color-primary));
+}
+.fb-checkbox__control:checked + .fb-checkbox__box .fb-checkbox__tick::after {
+  content: '';
+  display: block;
+  width: 0.4rem;
+  height: 0.7rem;
+  border: solid hsl(var(--color-primary-foreground));
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.fb-checkbox__control:focus-visible + .fb-checkbox__box {
+  outline: 2px solid hsl(var(--color-ring));
+  outline-offset: 2px;
+}
+
+/* ===== Radio ===== */
+.fb-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.fb-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+}
+.fb-radio__control {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.fb-radio__dot {
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--radius-full);
+  border: 1px solid hsl(var(--color-input));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.fb-radio__control:checked + .fb-radio__dot {
+  border-color: hsl(var(--color-primary));
+}
+.fb-radio__control:checked + .fb-radio__dot::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: hsl(var(--color-primary));
+}
+.fb-radio__control:focus-visible + .fb-radio__dot {
+  outline: 2px solid hsl(var(--color-ring));
+  outline-offset: 2px;
+}
+
+/* ===== Switch ===== */
+.fb-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+}
+.fb-switch__track {
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: var(--radius-full);
+  background-color: hsl(var(--color-muted));
+  position: relative;
+  transition: background-color var(--transition-fast);
+  flex-shrink: 0;
+}
+.fb-switch__thumb {
+  position: absolute;
+  top: 50%;
+  left: var(--space-1);
+  transform: translateY(-50%);
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--radius-full);
+  background-color: hsl(var(--color-background));
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast);
+}
+.fb-switch--on .fb-switch__track {
+  background-color: hsl(var(--color-primary));
+}
+.fb-switch--on .fb-switch__thumb {
+  transform: translateY(-50%) translateX(1rem);
+}
+.fb-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ===== Badge ===== */
+.fb-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  padding: var(--space-0\.5) var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+}
+.fb-badge--default,
+.fb-badge--primary {
+  background-color: hsl(var(--color-primary));
+  color: hsl(var(--color-primary-foreground));
+}
+.fb-badge--secondary {
+  background-color: hsl(var(--color-secondary));
+  color: hsl(var(--color-secondary-foreground));
+}
+.fb-badge--outline {
+  border: 1px solid hsl(var(--color-border));
+  color: hsl(var(--color-foreground));
+}
+.fb-badge--destructive {
+  background-color: hsl(var(--color-destructive));
+  color: hsl(var(--color-destructive-foreground));
+}
+.fb-badge--success {
+  background-color: hsl(var(--color-success) / 0.15);
+  color: hsl(var(--color-success));
+}
+
+/* ===== Avatar ===== */
+.fb-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background-color: hsl(var(--color-secondary));
+  color: hsl(var(--color-secondary-foreground));
+  font-weight: var(--font-weight-semibold);
+  width: 2rem;
+  height: 2rem;
+  font-size: var(--font-size-sm);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.fb-avatar--sm {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: var(--font-size-xs);
+}
+.fb-avatar--lg {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: var(--font-size-base);
+}

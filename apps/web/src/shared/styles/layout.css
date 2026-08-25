@@ -1,0 +1,55 @@
+/**
+ * layout.css —— 布局辅助组件样式。
+ */
+
+.fb-scroll-area {
+  height: 100%;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.fb-container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+.fb-container--sm { max-width: 40rem; }
+.fb-container--md { max-width: 48rem; }
+.fb-container--lg { max-width: var(--main-max-width); }
+
+.fb-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fb-stack--gap-1 { gap: var(--space-1); }
+.fb-stack--gap-2 { gap: var(--space-2); }
+.fb-stack--gap-3 { gap: var(--space-3); }
+.fb-stack--gap-4 { gap: var(--space-4); }
+.fb-stack--gap-6 { gap: var(--space-6); }
+.fb-stack--gap-8 { gap: var(--space-8); }
+
+.fb-grid {
+  display: grid;
+  gap: var(--space-4);
+}
+.fb-grid--gap-1 { gap: var(--space-1); }
+.fb-grid--gap-2 { gap: var(--space-2); }
+.fb-grid--gap-3 { gap: var(--space-3); }
+.fb-grid--gap-4 { gap: var(--space-4); }
+.fb-grid--gap-6 { gap: var(--space-6); }
+.fb-grid--cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.fb-grid--cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fb-grid--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fb-grid--cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* 窄容器降列（容器查询，随 Main 宽度变化而非视口） */
+@container main-slot (max-width: 44rem) {
+  .fb-grid--cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fb-grid--cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container main-slot (max-width: 30rem) {
+  .fb-grid--cols-4,
+  .fb-grid--cols-3,
+  .fb-grid--cols-2 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+}

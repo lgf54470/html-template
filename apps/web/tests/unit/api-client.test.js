@@ -1,0 +1,152 @@
+/**
+ * core/api-client 单元测试（注入 fetchImpl 与 storage，不依赖真实网络/DOM）。
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createApiClient } from '../../src/core/api-client/index.js';
+
+// request() 会读取 document.documentElement.lang —— 提供最小 DOM 桩
+globalThis.document = { documentElement: { lang: 'zh-CN' } };
+
+function memoryStorage() {
+  const map = new Map();
+  return {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+  };
+}
+
+function jsonResponse(body, status = 200) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+  };
+}
+
+/** 造一个带桩 fetch 的 client。 */
+function makeClient({ fetchImpl, events = [] } = {}) {
+  const local = memoryStorage();
+  const session = memoryStorage();
+  const client = createApiClient({
+    storage: local,
+    fetchImpl,
+    eventBus: { emit: (name, payload) => events.push({ name, payload }) },
+    logger: { info: () => {}, warn: () => {}, debug: () => {} },
+  });
+  return { client, local, session, events };
+}
+
+test('login 成功写入会话并广播 auth:logged-in', async () => {
+  const { client, local, events } = makeClient({
+    fetchImpl: async (url, opts) => {
+      assert.equal(url, '/api/auth/login');
+      assert.deepEqual(JSON.parse(opts.body), { password: 'secret', duration: '8h' });
+      return jsonResponse({ ok: true, data: { token: 'tok-1', expiresAt: 1234567890 } });
+    },
+  });
+  await client.login('secret', '8h');
+  const record = JSON.parse(local.getItem('auth.session'));
+  assert.equal(record.token, 'tok-1');
+  assert.ok(events.some((e) => e.name === 'auth:logged-in'));
+});
+
+test('请求自动携带 X-Auth-Password 与 X-Trace-Id', async () => {
+  let captured;
+  const { client } = makeClient({
+    fetchImpl: async (url, opts) => {
+      if (url === '/api/auth/login') {
+        return jsonResponse({ ok: true, data: { token: 'tok-1', expiresAt: Date.now() + 3600_000 } });
+      }
+      captured = opts.headers;
+      return jsonResponse({ ok: true, data: { items: [] } });
+    },
+  });
+  await client.login('secret', '8h');
+  await client.get('/api/notes');
+  assert.equal(captured['x-auth-password'], 'tok-1');
+  assert.ok(captured['x-trace-id']);
+  assert.equal(captured['content-type'], 'application/json');
+});
+
+test('非 2xx 归一化为 ApiError（带 code/message/traceId）', async () => {
+  const { client } = makeClient({
+    fetchImpl: async () => jsonResponse({
+      ok: false,
+      error: { code: 'NOTES_NOT_FOUND', message: 'not found', traceId: 't-1' },
+    }, 404),
+  });
+  const err = await client.get('/api/notes/abc').catch((e) => e);
+  assert.equal(err.code, 'NOTES_NOT_FOUND');
+  assert.equal(err.status, 404);
+  assert.equal(err.traceId, 't-1');
+});
+
+test('401 清除会话并广播 auth:session-expired（仅一次）', async () => {
+  const { client, local, events } = makeClient({
+    fetchImpl: async (url) => {
+      if (url === '/api/auth/login') {
+        return jsonResponse({ ok: true, data: { token: 'tok-1', expiresAt: Date.now() + 3600_000 } });
+      }
+      return jsonResponse({ ok: false, error: { code: 'AUTH_UNAUTHORIZED', message: 'expired' } }, 401);
+    },
+  });
+  await client.login('secret', '8h');
+  await client.get('/api/notes').catch(() => {});
+  await client.get('/api/notes').catch(() => {});
+  assert.equal(local.getItem('auth.session'), null);
+  assert.equal(events.filter((e) => e.name === 'auth:session-expired').length, 1);
+});
+
+test('GET 网络失败自动重试后成功', async () => {
+  let attempts = 0;
+  const { client } = makeClient({
+    fetchImpl: async () => {
+      attempts += 1;
+      if (attempts === 1) throw new TypeError('ECONNREFUSED');
+      return jsonResponse({ ok: true, data: { ok: true } });
+    },
+  });
+  const data = await client.get('/api/health');
+  assert.equal(attempts, 2);
+  assert.equal(data.ok, true);
+});
+
+test('GET 网络失败重试耗尽后抛 NETWORK_ERROR', async () => {
+  const { client } = makeClient({
+    fetchImpl: async () => { throw new TypeError('ECONNREFUSED'); },
+  });
+  const err = await client.get('/api/health').catch((e) => e);
+  assert.equal(err.code, 'NETWORK_ERROR');
+});
+
+test('logout 清除会话并广播 auth:logged-out', async () => {
+  const { client, local, events } = makeClient({ fetchImpl: async () => jsonResponse({ ok: true, data: {} }) });
+  await client.login('secret', '8h');
+  client.logout();
+  assert.equal(local.getItem('auth.session'), null);
+  assert.ok(events.some((e) => e.name === 'auth:logged-out'));
+});
+
+test('getSession 过期时返回 null 并清除', async () => {
+  const { client, local } = makeClient({ fetchImpl: async () => jsonResponse({ ok: true, data: {} }) });
+  await client.login('secret', '8h');
+  local.setItem('auth.session', JSON.stringify({ token: 'old', expiresAt: Date.now() - 1000 }));
+  assert.equal(client.getSession(), null);
+  assert.equal(local.getItem('auth.session'), null);
+});
+
+test('post/put/del 使用对应方法', async () => {
+  const methods = [];
+  const { client } = makeClient({
+    fetchImpl: async (url, opts) => {
+      methods.push(`${opts.method} ${url}`);
+      return jsonResponse({ ok: true, data: {} });
+    },
+  });
+  await client.post('/api/notes', { title: 'x' });
+  await client.put('/api/notes/1', { title: 'y' });
+  await client.del('/api/notes/1');
+  assert.deepEqual(methods, ['POST /api/notes', 'PUT /api/notes/1', 'DELETE /api/notes/1']);
+});

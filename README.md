@@ -81,8 +81,7 @@ vanilla-js-template/
 ├── packages/
 │   └── contracts/           # 前后端共享的纯 JS 契约（模块 ID、错误码、JSDoc 类型）
 ├── db/
-│   ├── migrations/          # 版本化 SQL 迁移
-│   └── seeds/
+│   └── migrations/          # 版本化 SQL 迁移（种子逻辑在 scripts/seed.mjs）
 ├── docs/
 │   ├── decisions/           # ADR 架构决策记录
 │   ├── bug/                 # 疑难 Bug 复盘
@@ -106,17 +105,19 @@ vanilla-js-template/
 # 1. 克隆模板
 git clone <your-fork-url> my-app && cd my-app
 
-# 2. 复制环境变量
+# 2. 安装（仅开发依赖：hono 运行时依赖已在 package.json）
+npm install
+
+# 3. 复制环境变量（按需修改；开发默认密码 admin）
 cp .env.example .env
 
-# 3. 初始化本地数据库（自动应用 db/migrations 到本地 SQLite）
-just db:migrate
-
-# 4. 启动开发环境（前端 + 后端并行，本地 SQLite）
+# 4. 启动开发环境（单进程：API + 静态资源同源，启动时自动迁移 + 幂等种子）
 just dev
 ```
 
-首次启动后访问 `http://localhost:5173`，会进入登录页，使用 `.env` 中配置的初始密码（见下）登录。
+首次启动后访问 `http://localhost:3199`（或 `.env` 中 `PORT`），会进入登录页。
+开发默认密码为 `admin`（`AUTH_PASSWORD_HASH` 为空时由种子自动生成）；
+生产环境用 `just auth-set-password` 生成自己的密码哈希。
 
 ## 环境变量
 
@@ -129,7 +130,7 @@ just dev
 | `TURSO_AUTH_TOKEN` | Turso 鉴权 Token（存储时加密） | — |
 | `AUTH_PASSWORD_HASH` | 网关密码的哈希（非明文） | 由 `just auth:set-password` 生成 |
 | `AUTH_TOKEN_SECRET` | 会话令牌 HMAC 签名密钥 | 32 字节随机值 |
-| `APP_ENCRYPTION_KEY` | 敏感字段 AES-GCM 主密钥（base64） | 32 字节随机值 |
+| `APP_ENCRYPTION_KEY` | 敏感字段 AES-GCM 主密钥（base64） | 32 字节随机值（未配置时开发环境自动生成） |
 | `DEFAULT_LOCALE` | 默认语言 | `zh-CN` |
 | `LOG_LEVEL` | `trace`\|`debug`\|`info`\|`warn`\|`error` | `debug`（开发）/ `info`（生产） |
 
@@ -137,16 +138,18 @@ just dev
 
 | 命令 | 说明 |
 |---|---|
-| `just dev` | 本地并行启动前端静态服务 + 后端（本地 SQLite） |
-| `just test` | 运行全部测试（unit + integration + e2e） |
-| `just test:unit` / `just test:e2e` | 分层运行测试 |
-| `just lint` | 模块边界检查 + 样式字面量检查 + 格式检查 |
-| `just db:migrate` | 应用未执行的迁移 |
-| `just db:new-migration <name>` | 生成新迁移文件骨架 |
-| `just db:seed` | 写入种子数据 |
-| `just build` | 生成生产构建产物（前端资源指纹化 + 后端各平台入口） |
-| `just deploy:cloudflare` / `deploy:vercel` / `deploy:deno` / `deploy:docker` | 按平台部署 |
-| `just fmt` | 格式化代码 |
+| `just dev` | 单进程开发服务器（API + 静态资源同源，自动迁移 + 幂等种子） |
+| `just dev-server` | 仅启动 API（Node 入口） |
+| `just test` | 运行全部测试（unit + integration） |
+| `just test-unit` / `just test-integration` / `just test-e2e` | 分层运行测试 |
+| `just lint` | 模块边界检查 + 样式字面量检查 + i18n 键检查 |
+| `just db-migrate` | 应用未执行的迁移 |
+| `just db-new-migration <name>` | 生成新迁移文件骨架 |
+| `just db-seed` | 写入种子数据 |
+| `just auth-set-password` | 生成网关密码哈希并写入 `.env` |
+| `just build` | 生成生产构建产物（前端指纹化 + 后端拷贝） |
+| `just deploy-cloudflare` / `deploy-vercel` / `deploy-deno` / `deploy-docker` | 按平台部署 |
+| `just fmt` | 格式检查（等价 lint） |
 
 完整命令清单与实现约定见 [ARCHITECTURE.md § 8.2](./ARCHITECTURE.md#82-justfile-规范)。
 
@@ -154,12 +157,12 @@ just dev
 
 | 平台 | 前端托管 | 后端运行 | 数据库（默认） |
 |---|---|---|---|
-| Cloudflare | Pages / Workers Assets | Workers（`hono/cloudflare-workers`） | **D1**（原生 binding） |
-| Vercel | Static Hosting | Edge Function（`hono/vercel`） | Turso |
-| Deno Deploy | 静态资源 + `Deno.serve` | `Deno.serve`（`hono/deno`） | Turso |
-| Docker / VPS | 同容器内静态服务 | 自研 Node HTTP 适配器 桥接 `app.fetch` | Turso（或本地 SQLite + 卷挂载） |
+| Cloudflare | Pages / Workers Assets | Workers（`entry.cloudflare.js`） | **D1**（原生 binding） |
+| Vercel | Static Hosting | Edge Function（`entry.vercel.js`） | Turso |
+| Deno Deploy | 静态资源 + `Deno.serve` | `entry.deno.js` | Turso |
+| Docker / VPS | 同容器内静态服务 | `entry.node.js`（自研 Node⇄Fetch 桥接，ADR-0002） | SQLite（卷挂载）或 Turso |
 
-详细部署手册见 `docs/deploy/{cloudflare,vercel,deno,docker}.md`，架构层适配器设计见 [ARCHITECTURE.md § 8](./ARCHITECTURE.md#8-部署与多平台适配)。
+详细部署手册见 `docs/deploy/{node,cloudflare,vercel,deno}.md`，架构层适配器设计见 [ARCHITECTURE.md § 8](./ARCHITECTURE.md#8-部署与多平台适配)。
 
 ## 多语言
 

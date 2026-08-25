@@ -1,0 +1,68 @@
+{
+  "common": {
+    "appName": "Freebuff Workspace",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "New",
+    "confirm": "Confirm",
+    "loading": "Loading…",
+    "retry": "Retry",
+    "loadMore": "Load more",
+    "noMore": "All loaded",
+    "saved": "Saved",
+    "deleted": "Deleted",
+    "networkError": "Network error, please retry",
+    "unknownError": "Something went wrong",
+    "confirmDeleteTitle": "Confirm deletion?",
+    "confirmDeleteBody": "This action cannot be undone. Continue?",
+    "send": "Send",
+    "back": "Back"
+  },
+  "auth": {
+    "login": "Sign in",
+    "title": "Enter the access password to continue",
+    "password": "Access password",
+    "passwordRequired": "Please enter the access password",
+    "passwordPlaceholder": "Enter access password",
+    "durationLabel": "Session duration",
+    "untilBrowserClose": "Keep me signed in until I close the browser",
+    "loginFailed": "Invalid password or too many attempts, try again later",
+    "sessionExpired": "Session expired, please sign in again",
+    "loginSucceeded": "Signed in",
+    "durations": {
+      "4h": "4 hours",
+      "8h": "8 hours",
+      "12h": "12 hours",
+      "24h": "24 hours",
+      "7d": "7 days",
+      "14d": "14 days",
+      "30d": "30 days",
+      "90d": "90 days"
+    }
+  },
+  "layout": {
+    "menu": "Open menu",
+    "themeLabel": "Theme"
+  },
+  "theme": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "sidebar": {
+    "footerNote": "v0.1.0 · zero-dependency template"
+  },
+  "error": {
+    "AUTH_UNAUTHORIZED": "Not authenticated or session expired",
+    "AUTH_INVALID_PASSWORD": "Invalid password",
+    "AUTH_RATE_LIMITED": "Too many attempts, please try again later",
+    "VALIDATION_ERROR": "Invalid request parameters",
+    "NOT_FOUND": "Resource not found",
+    "INTERNAL_ERROR": "Internal server error, please try again later",
+    "NETWORK_ERROR": "Network error, please retry"
+  }
+}

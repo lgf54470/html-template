@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Freebuff 工作台</title>
+    <meta name="description" content="零运行时依赖、模块化、多平台自适应的纯 Vanilla JS 全栈模板" />
+    <!-- 首屏主题防闪烁（FOUC）：渲染阻塞的阻塞脚本，先同步读 localStorage 设置 data-theme；
+         严格 CSP 禁止内联脚本，故用独立文件（见 docs/deploy/） -->
+    <script src="/apps/web/public/scripts/theme-init.js"></script>
+    <link rel="stylesheet" href="/apps/web/src/shared/styles/tokens.css" />
+    <link rel="stylesheet" href="/apps/web/src/shared/styles/base.css" />
+    <link rel="stylesheet" href="/apps/web/src/shared/styles/utilities.css" />
+    <link rel="icon" type="image/svg+xml" href="/apps/web/public/favicon.svg" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/apps/web/src/main.js"></script>
+  </body>
+</html>

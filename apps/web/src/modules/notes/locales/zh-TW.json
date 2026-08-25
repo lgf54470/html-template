@@ -1,0 +1,44 @@
+{
+  "menu": {
+    "title": "筆記",
+    "list": "全部筆記",
+    "new": "新建筆記",
+    "edit": "編輯筆記"
+  },
+  "list": {
+    "title": "全部筆記",
+    "subtitle": "記錄你的想法，用標籤組織它們",
+    "newNote": "新建筆記",
+    "allTags": "全部",
+    "deleteTitle": "刪除這篇筆記？",
+    "deleted": "筆記已刪除",
+    "deleteFailed": "刪除失敗，請重試",
+    "tagDeleteTitle": "刪除這個標籤？",
+    "tagDeleted": "標籤已刪除",
+    "tagDeleteFailed": "刪除標籤失敗",
+    "tagCreated": "標籤已建立",
+    "tagCreateFailed": "建立標籤失敗",
+    "tagDuplicate": "標籤已存在",
+    "tagLoadFailed": "標籤載入失敗",
+    "newTagPlaceholder": "新標籤名稱",
+    "addTag": "新增",
+    "deleteTag": "刪除標籤",
+    "loadMore": "載入更多",
+    "empty": "還沒有筆記",
+    "emptyHint": "點擊右上角「新建筆記」開始記錄"
+  },
+  "editor": {
+    "title": "標題",
+    "titlePlaceholder": "輸入標題",
+    "titleRequired": "標題不能為空",
+    "content": "內容",
+    "contentPlaceholder": "寫點什麼……",
+    "tags": "標籤",
+    "noTags": "還沒有標籤，可先在列表頁建立",
+    "save": "儲存",
+    "saved": "已儲存",
+    "created": "筆記已建立",
+    "updated": "筆記已更新",
+    "saveFailed": "儲存失敗，請重試"
+  }
+}

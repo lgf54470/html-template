@@ -1,0 +1,258 @@
+/* notes 模块样式 —— 全部使用 design token，禁止字面量（AGENTS.md § 7）。 */
+
+.notes-list-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  max-width: 960px;
+}
+
+.notes-list-view__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.notes-list-view__header h2 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  margin: 0;
+}
+
+.notes-list-view__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid hsl(var(--color-danger) / 0.3);
+  border-radius: var(--radius);
+  background: hsl(var(--color-danger) / 0.06);
+  color: hsl(var(--color-danger));
+  font-size: var(--font-size-sm);
+}
+
+.notes-list-view__footer {
+  display: flex;
+  justify-content: center;
+}
+
+/* 标签行 */
+.notes-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.notes-tags__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.notes-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid hsl(var(--color-border));
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: hsl(var(--color-muted-foreground));
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.notes-tag:hover {
+  border-color: hsl(var(--color-ring));
+  color: hsl(var(--color-foreground));
+}
+
+.notes-tag--active {
+  background: hsl(var(--color-primary) / 0.1);
+  border-color: hsl(var(--color-primary));
+  color: hsl(var(--color-primary));
+}
+
+.notes-tag__count {
+  font-size: var(--font-size-xs);
+  opacity: 0.7;
+}
+
+.notes-tag__remove {
+  margin-left: var(--space-1);
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-sm);
+  line-height: 1;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.notes-tag__remove:hover {
+  background: hsl(var(--color-danger) / 0.15);
+  color: hsl(var(--color-danger));
+}
+
+.notes-tags__create {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.notes-tags__create .fb-input__control {
+  width: 160px;
+}
+
+/* 笔记列表 */
+.notes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.notes-list__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid hsl(var(--color-border));
+  border-radius: var(--radius);
+  background: hsl(var(--color-card));
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.notes-list__item:hover {
+  border-color: hsl(var(--color-ring));
+  box-shadow: var(--shadow-sm);
+}
+
+.notes-list__main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+
+.notes-list__icon {
+  display: inline-flex;
+  color: hsl(var(--color-muted-foreground));
+}
+
+.notes-list__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.notes-list__title {
+  font-weight: var(--font-weight-medium);
+  color: hsl(var(--color-foreground));
+}
+
+.notes-list__tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.notes-list__delete {
+  display: inline-flex;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: hsl(var(--color-muted-foreground));
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.notes-list__delete:hover {
+  color: hsl(var(--color-danger));
+  background: hsl(var(--color-danger) / 0.1);
+}
+
+/* 编辑器 */
+.notes-editor-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  max-width: 860px;
+}
+
+.notes-editor-view__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.notes-editor-view__error {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid hsl(var(--color-danger) / 0.3);
+  border-radius: var(--radius);
+  background: hsl(var(--color-danger) / 0.06);
+  color: hsl(var(--color-danger));
+  font-size: var(--font-size-sm);
+}
+
+.notes-editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.notes-editor-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.notes-editor-form__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: hsl(var(--color-foreground));
+}
+
+.notes-editor__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.notes-editor__tag {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid hsl(var(--color-border));
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: hsl(var(--color-muted-foreground));
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.notes-editor__tag:hover {
+  border-color: hsl(var(--color-ring));
+  color: hsl(var(--color-foreground));
+}
+
+.notes-editor__tag--selected {
+  background: hsl(var(--color-primary) / 0.1);
+  border-color: hsl(var(--color-primary));
+  color: hsl(var(--color-primary));
+}

@@ -1,0 +1,26 @@
+{
+  "menu": {
+    "title": "設定",
+    "general": "一般設定"
+  },
+  "view": {
+    "title": "設定",
+    "subtitle": "管理顯示、個人資料與安全選項"
+  },
+  "display": {
+    "title": "顯示",
+    "locale": "介面語言",
+    "theme": "主題"
+  },
+  "profile": {
+    "title": "個人資料",
+    "name": "顯示名稱",
+    "namePlaceholder": "你的名字（顯示在頂欄頭像旁）"
+  },
+  "security": {
+    "title": "安全",
+    "envOnlyHint": "網關密碼透過環境變數 AUTH_PASSWORD_HASH 設定，修改後請重啟服務生效。使用 just auth-set-password 生成哈希。"
+  },
+  "saved": "已儲存",
+  "saveFailed": "儲存失敗，請重試"
+}

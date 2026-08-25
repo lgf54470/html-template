@@ -1,0 +1,44 @@
+{
+  "menu": {
+    "title": "Notes",
+    "list": "All Notes",
+    "new": "New Note",
+    "edit": "Edit Note"
+  },
+  "list": {
+    "title": "All Notes",
+    "subtitle": "Capture your thoughts, organized by tags",
+    "newNote": "New Note",
+    "allTags": "All",
+    "deleteTitle": "Delete this note?",
+    "deleted": "Note deleted",
+    "deleteFailed": "Failed to delete, please retry",
+    "tagDeleteTitle": "Delete this tag?",
+    "tagDeleted": "Tag deleted",
+    "tagDeleteFailed": "Failed to delete tag",
+    "tagCreated": "Tag created",
+    "tagCreateFailed": "Failed to create tag",
+    "tagDuplicate": "Tag already exists",
+    "tagLoadFailed": "Failed to load tags",
+    "newTagPlaceholder": "New tag name",
+    "addTag": "Add",
+    "deleteTag": "Delete tag",
+    "loadMore": "Load more",
+    "empty": "No notes yet",
+    "emptyHint": "Click \u201cNew Note\u201d in the top right to get started"
+  },
+  "editor": {
+    "title": "Title",
+    "titlePlaceholder": "Enter a title",
+    "titleRequired": "Title is required",
+    "content": "Content",
+    "contentPlaceholder": "Write something\u2026",
+    "tags": "Tags",
+    "noTags": "No tags yet. Create some on the list page first",
+    "save": "Save",
+    "saved": "Saved",
+    "created": "Note created",
+    "updated": "Note updated",
+    "saveFailed": "Failed to save, please retry"
+  }
+}

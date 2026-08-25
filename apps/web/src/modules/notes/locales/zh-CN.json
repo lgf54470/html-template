@@ -1,0 +1,44 @@
+{
+  "menu": {
+    "title": "笔记",
+    "list": "全部笔记",
+    "new": "新建笔记",
+    "edit": "编辑笔记"
+  },
+  "list": {
+    "title": "全部笔记",
+    "subtitle": "记录你的想法，用标签组织它们",
+    "newNote": "新建笔记",
+    "allTags": "全部",
+    "deleteTitle": "删除这篇笔记？",
+    "deleted": "笔记已删除",
+    "deleteFailed": "删除失败，请重试",
+    "tagDeleteTitle": "删除这个标签？",
+    "tagDeleted": "标签已删除",
+    "tagDeleteFailed": "删除标签失败",
+    "tagCreated": "标签已创建",
+    "tagCreateFailed": "创建标签失败",
+    "tagDuplicate": "标签已存在",
+    "tagLoadFailed": "标签加载失败",
+    "newTagPlaceholder": "新标签名称",
+    "addTag": "添加",
+    "deleteTag": "删除标签",
+    "loadMore": "加载更多",
+    "empty": "还没有笔记",
+    "emptyHint": "点击右上角“新建笔记”开始记录"
+  },
+  "editor": {
+    "title": "标题",
+    "titlePlaceholder": "输入标题",
+    "titleRequired": "标题不能为空",
+    "content": "内容",
+    "contentPlaceholder": "写点什么……",
+    "tags": "标签",
+    "noTags": "还没有标签，可先在列表页创建",
+    "save": "保存",
+    "saved": "已保存",
+    "created": "笔记已创建",
+    "updated": "笔记已更新",
+    "saveFailed": "保存失败，请重试"
+  }
+}

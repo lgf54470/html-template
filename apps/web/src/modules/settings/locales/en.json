@@ -1,0 +1,26 @@
+{
+  "menu": {
+    "title": "Settings",
+    "general": "General"
+  },
+  "view": {
+    "title": "Settings",
+    "subtitle": "Manage display, profile and security options"
+  },
+  "display": {
+    "title": "Display",
+    "locale": "Language",
+    "theme": "Theme"
+  },
+  "profile": {
+    "title": "Profile",
+    "name": "Display name",
+    "namePlaceholder": "Your name (shown next to the avatar in the header)"
+  },
+  "security": {
+    "title": "Security",
+    "envOnlyHint": "The gateway password is configured via the AUTH_PASSWORD_HASH environment variable. Update it and restart the server for changes to take effect. Use just auth-set-password to generate the hash."
+  },
+  "saved": "Saved",
+  "saveFailed": "Failed to save, please retry"
+}

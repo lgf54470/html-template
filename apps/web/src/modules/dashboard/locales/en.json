@@ -1,0 +1,22 @@
+{
+  "menu": {
+    "title": "Overview",
+    "overview": "Dashboard"
+  },
+  "view": {
+    "title": "Workspace Overview",
+    "subtitle": "Your data at a glance"
+  },
+  "stat": {
+    "notes": "Total notes",
+    "tags": "Total tags",
+    "conversations": "Conversations",
+    "messages": "Total messages"
+  },
+  "recent": {
+    "notes": "Recent notes",
+    "messages": "Recent messages",
+    "emptyNotes": "No notes yet",
+    "emptyMessages": "No messages yet"
+  }
+}

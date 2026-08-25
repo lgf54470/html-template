@@ -1,0 +1,65 @@
+/* settings 模块样式 —— 全部使用 design token（AGENTS.md § 7）。 */
+
+.settings-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  max-width: 720px;
+}
+
+.settings-view__header h2 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  margin: 0;
+}
+
+.settings-view__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid hsl(var(--color-danger) / 0.3);
+  border-radius: var(--radius);
+  background: hsl(var(--color-danger) / 0.06);
+  color: hsl(var(--color-danger));
+  font-size: var(--font-size-sm);
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.settings-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.settings-form__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: hsl(var(--color-foreground));
+}
+
+.settings-form__radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.settings-form__radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: hsl(var(--color-foreground));
+  cursor: pointer;
+}
+
+.settings-form__radio input {
+  accent-color: hsl(var(--color-primary));
+}

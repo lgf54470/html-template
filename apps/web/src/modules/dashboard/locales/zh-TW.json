@@ -1,0 +1,22 @@
+{
+  "menu": {
+    "title": "總覽",
+    "overview": "儀表板"
+  },
+  "view": {
+    "title": "工作台總覽",
+    "subtitle": "你的資料一覽"
+  },
+  "stat": {
+    "notes": "筆記總數",
+    "tags": "標籤總數",
+    "conversations": "會話數",
+    "messages": "訊息總數"
+  },
+  "recent": {
+    "notes": "最近筆記",
+    "messages": "最近訊息",
+    "emptyNotes": "還沒有筆記",
+    "emptyMessages": "還沒有訊息"
+  }
+}

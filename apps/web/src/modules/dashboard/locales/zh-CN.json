@@ -1,0 +1,22 @@
+{
+  "menu": {
+    "title": "概览",
+    "overview": "仪表盘"
+  },
+  "view": {
+    "title": "工作台概览",
+    "subtitle": "你的数据一览"
+  },
+  "stat": {
+    "notes": "笔记总数",
+    "tags": "标签总数",
+    "conversations": "会话数",
+    "messages": "消息总数"
+  },
+  "recent": {
+    "notes": "最近笔记",
+    "messages": "最近消息",
+    "emptyNotes": "还没有笔记",
+    "emptyMessages": "还没有消息"
+  }
+}

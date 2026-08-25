@@ -1,0 +1,26 @@
+{
+  "menu": {
+    "title": "设置",
+    "general": "通用设置"
+  },
+  "view": {
+    "title": "设置",
+    "subtitle": "管理显示、个人资料与安全选项"
+  },
+  "display": {
+    "title": "显示",
+    "locale": "界面语言",
+    "theme": "主题"
+  },
+  "profile": {
+    "title": "个人资料",
+    "name": "显示名称",
+    "namePlaceholder": "你的名字（显示在顶栏头像旁）"
+  },
+  "security": {
+    "title": "安全",
+    "envOnlyHint": "网关密码通过环境变量 AUTH_PASSWORD_HASH 配置，修改后请重启服务生效。使用 just auth-set-password 生成哈希。"
+  },
+  "saved": "已保存",
+  "saveFailed": "保存失败，请重试"
+}
